@@ -25,9 +25,9 @@ La opción principal se basa en aprovechar los mecanismos de consenso inherentes
 * **Tutoriales y Ejemplos Disponibles:** Existen numerosos tutoriales y ejemplos oficiales y comunitarios sobre cómo configurar una red Hyperledger Fabric básica para desarrollo, lo que facilita enormemente la implementación del consenso inherente a la plataforma.
 
 ---
-## 2. Mayor Dificultad de la Opción Opcional
+## 2. Mayor Dificultad para la segunda opción
 
-La opción opcional de implementar un **Proof of Authority (PoA) con votación explícita** en Hyperledger Fabric, aunque conceptualmente interesante, introduce una complejidad considerable para un MVP académico.
+La segunda opción de implementar un **Proof of Authority (PoA) con votación explícita** en Hyperledger Fabric, aunque conceptualmente interesante, introduce una complejidad considerable para un MVP académico.
 
 ### 2.1. Implementación Adicional de Lógica de Consenso
 
@@ -47,4 +47,4 @@ La opción opcional de implementar un **Proof of Authority (PoA) con votación e
 
 Para un **MVP académico**, cuyo objetivo principal es demostrar la prueba de concepto de la trazabilidad vehicular con una arquitectura de blockchain híbrida, la **Opción Principal es la ruta más directa y con menor curva de aprendizaje** en términos de implementación del consenso. Te permite aprovechar los robustos y bien establecidos mecanismos de consenso de las plataformas (PoS en Ethereum y PBFT/Raft en Fabric) sin tener que invertir un tiempo valioso en desarrollar lógica de consenso personalizada a nivel de aplicación.
 
-La **Opción Opcional**, aunque conceptualmente alineada con ciertos requisitos específicos de control por parte de las entidades, introduce una capa de desarrollo de lógica de consenso personalizada que podría convertirse en un obstáculo significativo para la finalización de un MVP en el tiempo limitado de un proyecto académico.
+La **Segunda Opción**, aunque conceptualmente alineada con ciertos requisitos específicos de control por parte de las entidades, introduce una capa de desarrollo de lógica de consenso personalizada que podría convertirse en un obstáculo significativo para la finalización de un MVP en el tiempo limitado de un proyecto académico.
