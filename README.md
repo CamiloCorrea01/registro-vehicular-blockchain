@@ -1,12 +1,33 @@
-# 🚗 Registro Vehicular con Blockchain Híbrida – Proyecto de Grado
+ # Sistema de Trazabilidad Vehicular basado en Blockchain
 
-Este repositorio contiene el desarrollo del prototipo de un sistema de información basado en **blockchain híbrida** (Ethereum pública + Hyperledger privada), con el objetivo de mejorar la **trazabilidad y transparencia en el proceso de compra y venta de vehículos usados** en Colombia.
+ Este proyecto tiene como objetivo desarrollar un prototipo funcional de un sistema de información descentralizada e híbrido para la trazabilidad, seguridad y transparencia en el registro de vehículos en Colombia, utilizando tecnología Blockchain.
 
-🔐 El sistema garantiza integridad, descentralización, y acceso a historiales verificables mediante **contratos inteligentes**.
+ ## Stack Tecnológico 
+ 
+ -**Frontend:** React + Tailwind CSS
+ -**Backend:** Node.js + Express + MongoDB
+ -**Blockchain:** Solidity (Ethereum) + Hyperledger (privado)
+ -**API:** Web3.js / REST API
+ -**Contenedores:** Docker
+ 
+ ## Objetivos del Proyecto
+ 
+ - Garantizar la autenticidad de la propiedad vehicular
+ - Reducir el fraude en el proceso de traspaso
+ - Integrar contratos inteligentes (Smart Contracts)
+ - Registrar historial completo de un vehículo
 
----
+ ## Modulos del Proyecto
+ 
+ | Fase         | Estado       |
+ |------------  |--------------|
+ | Fase inicial | Arquitectura | 
+ | Fase 2       | Blockchain   |
+ | Fase 3       | Frontend     |
+ | Fase 4       | Backend      |
+ | Global       | Documentación|
 
-## 📚 Índice
+##  Índice
 
 - [🎯 Objetivo General](#-objetivo-general)
 - [📦 Estructura del Repositorio](#-estructura-del-repositorio)
@@ -20,13 +41,8 @@ Este repositorio contiene el desarrollo del prototipo de un sistema de informaci
 
 ---
 
-## 🎯 Objetivo General
 
-Desarrollar un sistema de información híbrido que registre el historial vehicular de forma segura, descentralizada y accesible, empleando tecnologías blockchain, smart contracts, y arquitectura MERN.
-
----
-
-## 📦 Estructura del Repositorio
+## Estructura del Repositorio
 
 ```bash
 registro-vehicular-blockchain/
