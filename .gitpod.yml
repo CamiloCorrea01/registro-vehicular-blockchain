@@ -15,6 +15,7 @@ ports:
     onOpen: openBrowser # Abrir automáticamente en el navegador para ver la interfaz (si existe)
 
   # Puertos comunes de Hyperledger Fabric (pueden variar según tu configuración)
+  # Estos se usan para la comunicación entre los componentes de Fabric y tus SDKs.
   - port: 7050 # Orderer (ej: Orderer0)
     onOpen: ignore
   - port: 7051 # Peer (ej: Peer0 de Org1)
