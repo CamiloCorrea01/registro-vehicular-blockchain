@@ -37,7 +37,7 @@ ports:
 # Define las tareas que Gitpod ejecutará al iniciar el entorno.
 tasks:
   # Tarea principal para configurar todo el ambiente blockchain
-  - name: Setup Blockchain Environment # <--- AGREGAMOS 'name' AQUÍ
+  - name: Setup Blockchain Environment
     init: |
       echo "--- Instalando Node.js y dependencias generales ---"
       # Asegura que nvm esté disponible (Gitpod/Codespaces ya lo incluyen)
@@ -89,7 +89,7 @@ tasks:
       # Vuelve al directorio raíz del proyecto después de todas las instalaciones
       cd /workspace/registro-vehicular-blockchain
 
-    command: | # <--- ELIMINAMOS EL '-' EXTRA AQUÍ. 'command' ES PARTE DE LA MISMA TAREA 'Setup Blockchain Environment'
+    command: |
       echo "=========================================================="
       echo "¡Entorno blockchain listo para usar en Gitpod!"
       echo "=========================================================="
