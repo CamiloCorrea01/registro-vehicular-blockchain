@@ -1,4 +1,84 @@
+# .gitpod.yml
+# Este archivo configura tu entorno de desarrollo en Gitpod para tu proyecto blockchain.
+
+# Define la imagen base para el entorno.
 image: gitpod/workspace-full
+
+# Puertos que tu aplicación usará.
+ports:
+  - port: 7545
+    onOpen: ignore
+  - port: 8545
+    onOpen: openBrowser
+  - port: 7050
+    onOpen: ignore
+  - port: 7051
+    onOpen: ignore
+  - port: 7052
+    onOpen: ignore
+  - port: 7053
+    onOpen: ignore
+  - port: 8080
+    onOpen: openBrowser
+  - port: 3000
+    onOpen: openBrowser
+  - port: 5000
+    onOpen: ignore
+
+# Tareas a ejecutar al iniciar el entorno.
 tasks:
-  - name: Simple Test
-    command: echo "¡Gitpod funcionando con el YAML básico!"
+  - name: Setup Blockchain Environment
+    init: |
+      echo "--- Instalando Node.js y dependencias generales ---"
+      [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+      [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+      nvm install 20
+      nvm use 20
+      nvm alias default 20
+      node -v
+      npm -v
+
+      echo "--- Instalando herramientas Ethereum: Truffle, Hardhat, Ganache CLI ---"
+      npm install -g truffle
+      npm install -g hardhat
+      npm install -g ganache-cli
+      truffle version
+      hardhat --version
+      ganache-cli --version
+
+      echo "--- Preparando Hyperledger Fabric Samples y dependencias ---"
+      mkdir -p /workspace/fabric-setup
+      cd /workspace/fabric-setup
+      git clone https://github.com/hyperledger/fabric-samples.git
+      cd fabric-samples
+      ./scripts/bootstrap.sh -d -s
+
+      echo "--- Instalando dependencias de tu proyecto 'blockchain' ---"
+      cd /workspace/registro-vehicular-blockchain/blockchain
+      npm install
+
+      echo "--- Instalando dependencias de tu 'backend' ---"
+      cd /workspace/registro-vehicular-blockchain/backend
+      npm install
+
+      echo "--- Instalando dependencias de tu 'frontend' ---"
+      cd /workspace/registro-vehicular-blockchain/frontend
+      npm install
+
+      cd /workspace/registro-vehicular-blockchain
+    command: |
+      echo "=========================================================="
+      echo "¡Entorno blockchain listo para usar en Gitpod!"
+      echo "=========================================================="
+      echo "1. Ejecuta ganache-cli si trabajas con Ethereum"
+      echo "2. Ve a /workspace/fabric-setup/fabric-samples/test-network y ejecuta './network.sh up'"
+      echo "3. Navega por blockchain, backend o frontend según lo que quieras trabajar"
+
+# Extensiones de VS Code recomendadas para Gitpod
+vscode:
+  extensions:
+    - solidity.solidity
+    - ms-vscode.vscode-typescript-tslint-plugin
+    - ms-vscode.node-debug2
+    - redhat.vscode-yaml
+    - gitpod.gitpod-desktop
