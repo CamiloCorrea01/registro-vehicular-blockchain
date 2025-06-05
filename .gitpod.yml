@@ -3,7 +3,7 @@
 
 # Define la imagen base para el entorno.
 # gitpod/workspace-full es una buena base con muchas herramientas preinstaladas.
-image: gitpod/workspace-full
+
 
 # Define los puertos que tu aplicación usará y cómo Gitpod debe manejarlos.
 # Esto es importante para poder acceder a tus servicios desde el navegador.
