@@ -40,13 +40,32 @@ tasks:
       # PASO 4: Verificación de binarios de Fabric y PATH
       ls -l bin/
       echo 'export PATH=$PATH:/workspace/fabric-setup/fabric-samples/bin' >> ~/.bashrc
-      source ~/.bashrc
+      source ~/.bashrc # Importante para que peer, orderer, etc. funcionen aquí.
       peer version
       orderer version
       fabric-ca-client version
 
       # PASO 5: Volver al directorio raíz del proyecto para que la terminal principal esté ahí
       cd /workspace/registro-vehicular-blockchain
+
+    # Nueva sección `command` para levantar la red Fabric en una terminal separada
+    command: |
+      # Asegurarse de que el PATH esté disponible para este comando
+      source ~/.bashrc
+      
+      # Navegar al directorio de la red de pruebas de Fabric
+      cd /workspace/fabric-setup/fabric-samples/test-network
+
+      # Levantar la red Fabric (con -s para un solo orderer)
+      ./network.sh up -s
+
+      # Opcional: Mostrar los contenedores después de levantar la red
+      docker ps -a
+
+      # Mantener la terminal abierta para ver logs o interactuar con la red
+      # Puedes añadir un "tail -f /dev/null" o algo similar si quieres que la terminal no se cierre.
+      # O simplemente dejar que termine y se cierre, o si network.sh se queda corriendo, seguirá abierta.
+      # network.sh up -s normalmente se queda ejecutándose mientras la red está activa.
 
 # Define los puertos que se abrirán y la acción por defecto para ellos
 ports:
