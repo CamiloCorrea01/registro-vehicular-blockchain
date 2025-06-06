@@ -1,4 +1,44 @@
-image: gitpod/workspace-full
-tasks:
-  - name: Simple Test
-    command: echo "¡Gitpod funcionando con el YAML básico!"
+# PASO 0: Limpieza Previa (si ya tenías Fabric o configuraciones previas)
+rm -rf /workspace/fabric-setup/fabric-samples
+sed -i '/fabric-samples\/bin/d' ~/.bashrc
+source ~/.bashrc
+
+# PASO 1: Verificación de Node.js y NPM
+node -v
+npm -v
+
+# PASO 2: Instalación de herramientas Ethereum
+npm install -g truffle
+npm install -g hardhat
+npm install -g ganache-cli
+truffle version
+hardhat --version
+ganache-cli --version
+
+# PASO 3: Configuración de Hyperledger Fabric
+mkdir -p /workspace/fabric-setup
+cd /workspace/fabric-setup
+if [ ! -d "fabric-samples" ]; then
+  git clone https://github.com/hyperledger/fabric-samples.git
+else
+  echo "hyperledger/fabric-samples ya existe. Saltando clonación."
+fi
+cd fabric-samples
+curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh && chmod +x install-fabric.sh
+./install-fabric.sh -f 2.4.9 -c 1.5.9 binary docker
+
+# PASO 4: Verificación de binarios de Fabric y PATH
+ls -l bin/
+echo 'export PATH=$PATH:/workspace/fabric-setup/fabric-samples/bin' >> ~/.bashrc
+source ~/.bashrc
+peer version
+orderer version
+fabric-ca-client version
+
+# PASO 5: Volver al directorio raíz del proyecto
+cd /workspace/registro-vehicular-blockchain
+
+# PASO 6: (Opcional) Probar levantar la red Fabric
+cd /workspace/fabric-setup/fabric-samples/test-network
+./network.sh up -s
+docker ps -a
