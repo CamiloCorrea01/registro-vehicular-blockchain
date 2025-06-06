@@ -1,0 +1,81 @@
+# .gitpod.yml
+
+# Define las imágenes Docker a usar para el entorno de Gitpod
+image: gitpod/workspace-full:latest
+
+# Define las variables de entorno para el espacio de trabajo
+# Estas variables se usan en los scripts para especificar versiones de Fabric.
+env:
+  FABRIC_VERSION: 2.4.9
+  FABRIC_CA_VERSION: 1.5.9
+
+# Define las tareas que se ejecutarán en el espacio de trabajo
+tasks:
+  - name: Setup Blockchain Environment
+    init: |
+      # PASO 1: Verificación de Node.js y NPM (ya presentes en la imagen base)
+      node -v
+      npm -v
+
+      # PASO 2: Instalación de herramientas Ethereum
+      npm install -g truffle
+      npm install -g hardhat
+      npm install -g ganache-cli
+      truffle version
+      hardhat --version
+      ganache-cli --version
+
+      # PASO 3: Configuración de Hyperledger Fabric
+      mkdir -p /workspace/fabric-setup
+      cd /workspace/fabric-setup
+      if [ ! -d "fabric-samples" ]; then
+        git clone https://github.com/hyperledger/fabric-samples.git
+      else
+        echo "hyperledger/fabric-samples ya existe. Saltando clonación."
+      fi
+      cd fabric-samples
+      curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh && chmod +x install-fabric.sh
+      ./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker
+
+      # PASO 4: Verificación de binarios de Fabric y PATH
+      ls -l bin/
+      echo 'export PATH=$PATH:/workspace/fabric-setup/fabric-samples/bin' >> ~/.bashrc
+      source ~/.bashrc # Importante para que peer, orderer, etc. funcionen aquí.
+      peer version
+      orderer version
+      fabric-ca-client version
+
+      # PASO 5: Volver al directorio raíz del proyecto para que la terminal principal esté ahí
+      cd /workspace/registro-vehicular-blockchain
+
+    # Nueva sección `command` para levantar la red Fabric en una terminal separada
+    command: |
+      # Asegurarse de que el PATH esté disponible para este comando
+      source ~/.bashrc
+      
+      # Navegar al directorio de la red de pruebas de Fabric
+      cd /workspace/fabric-setup/fabric-samples/test-network
+
+      # Levantar la red Fabric (con -s para un solo orderer)
+      ./network.sh up -s
+
+      # Opcional: Mostrar los contenedores después de levantar la red
+      docker ps -a
+
+      # Mantener la terminal abierta para ver logs o interactuar con la red
+      # Puedes añadir un "tail -f /dev/null" o algo similar si quieres que la terminal no se cierre.
+      # O simplemente dejar que termine y se cierre, o si network.sh se queda corriendo, seguirá abierta.
+      # network.sh up -s normalmente se queda ejecutándose mientras la red está activa.
+
+# Define los puertos que se abrirán y la acción por defecto para ellos
+ports:
+  - port: 3000
+    onOpen: open-browser
+  - port: 8545 # Puerto para Ganache CLI
+    onOpen: ignore
+  - port: 7050 # Puerto para Orderer de Fabric
+    onOpen: ignore
+  - port: 7051 # Puerto para Peer de Fabric (Org1)
+    onOpen: ignore
+  - port: 9051 # Puerto para Peer de Fabric (Org2)
+    onOpen: ignore
