@@ -1,165 +1,203 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20; // Actualizado a 0.8.20 para compatibilidad con hardhat-toolbox más reciente
+pragma solidity ^0.8.20;
 
-contract RegistroVehicularPublico {
+import "@openzeppelin/contracts/access/Ownable.sol";
 
-    // Estructura para cada evento en el historial del vehículo
-    struct TraspasoEvent {
-        uint256 eventoId;                       // Un contador para cada evento dentro del historial del VIN
-        string tipoEvento;                      // "INSCRIPCION_INICIAL" o "TRASPASO"
-        bytes32 hashDocumentoPrincipalEvento;  // Hash SHA256 de la factura de venta o contrato de compraventa
-        uint256 fechaEventoTimestamp;           // Unix timestamp del evento (fecha de registro en blockchain)
-        bytes32 propietarioHash;                // Hash SHA256 de la cédula del propietario en ESTE evento
-        bool soatVigenteAlEvento;              // true si el SOAT estaba vigente en la fecha del evento
-        bool revisionTecnoMecanicaVigenteAlEvento; // true si la RTM estaba vigente en la fecha del evento
-        bool sinMultasPendientes;              // true si el vehículo y propietarios estaban paz y salvo de multas
-        bool sinImpuestosPendientes;           // true si el vehículo estaba paz y salvo de impuestos
-        bool sinPrendaOEmbargoActivo;          // true si no tiene prenda o embargo activo en el momento del evento
-        string estadoRegistroPublico;           // "VALIDADO", "RECHAZADO"
-        bytes32 hashDocIdentidadPropietario;    // Hash SHA256 de la cédula del propietario (para verificación)
-    }
+// Definición de las estructuras de datos
+struct EventoVehicular {
+    uint256 idEvento;
+    string tipoEvento; // Ej: "INSCRIPCION_INICIAL", "TRASPASO", "ROBO", "RECUPERACION", etc.
+    bytes32 hashDocumento; // Hash del documento que respalda el evento (ej: contrato de compraventa, denuncia)
+    uint256 fechaEvento; // Timestamp del evento
+    bytes32 propietarioHash; // Hash de la identificación del propietario (ej: hash de la cédula, NIT)
+    bool soatVigenteAlEvento; // Estado del SOAT al momento del evento
+    bool tecnomecanicaVigenteAlEvento; // Estado de la tecnomecánica al momento del evento
+    bool impuestosAlDiaAlEvento; // Estado de los impuestos al momento del evento
+    bool prendasAlDiaAlEvento; // Estado de las prendas (gravámenes) al momento del evento
+    bool multasPendientesAlEvento; // Estado de las multas pendientes al momento del evento
+    string estadoRegistro; // Ej: "PENDIENTE_VALIDACION", "VALIDADO", "RECHAZADO"
+    bytes32 responsableRegistroHash; // Hash de la identificación de quien registra (ej: hash de la entidad de tránsito, notaría)
+}
 
-    // Estructura para almacenar los datos base del vehículo y su historial
-    struct VehiculoInfo {
-        string placa; // La placa se establece una única vez y NO cambia en este MVP
-        string marca;
-        string modelo;
-        string linea;
-        string color;
-        TraspasoEvent[] historial; // Array de eventos de traspaso para este VIN
-    }
+struct InfoVehiculo {
+    string vin; // Vehicle Identification Number (Identificador único del vehículo)
+    string placa; // Placa del vehículo
+    string marca;
+    string modelo;
+    string linea;
+    string color;
+    EventoVehicular[] historial; // Historial de eventos del vehículo
+}
 
-    // Mapeo principal: VIN (clave única) a la información del vehículo y su historial
-    mapping(string => VehiculoInfo) public vehiculos;
-    // Mapeo secundario para buscar por placa, establecido en INSCRIPCION_INICIAL y no cambia
-    mapping(string => string) public placaAVIN; // placa -> VIN
+contract RegistroVehicularPublico is Ownable {
+    mapping(string => InfoVehiculo) private vehiculos; // VIN => InfoVehiculo
+    mapping(string => string) private placaAVIN; // Placa => VIN
+    uint256 private nextEventoId = 1; // Contador para el ID de eventos
 
-    // Evento para notificar cuando un nuevo evento (inscripción o traspaso) es registrado
+    // Evento para notificar el registro de un nuevo evento vehicular
     event EventoVehicularRegistrado(
         string indexed vin,
-        string indexed placa, // Placa original del vehículo
+        string indexed placa,
         string tipoEvento,
-        bytes32 propietarioHash,
-        uint256 fechaEventoTimestamp
+        bytes32 indexed propietarioHash,
+        uint256 fechaEvento
     );
 
-    // Dirección autorizada para registrar eventos (simulando el backend del Organismo de Tránsito)
-    // En un proyecto real, se usaría un rol o un sistema de gestión de acceso más complejo
-    address public owner;
+    constructor() Ownable(msg.sender) {}
 
-    // Constructor para establecer el owner
-    constructor() {
-        owner = msg.sender;
-    }
-
-    // Modificador para restringir el acceso a ciertas funciones solo al owner
-    modifier onlyOwner() {
-        require(msg.sender == owner, "Solo el propietario autorizado puede realizar esta accion.");
-        _;
-    }
-
-    // Función para registrar un evento (inscripción inicial o traspaso)
-    // Solo puede ser llamada por la dirección autorizada (owner)
+    /**
+     * @dev Registra un evento en el historial de un vehículo.
+     * Solo el propietario del contrato (entidad autorizada) puede llamar a esta función.
+     * @param _vin VIN del vehículo.
+     * @param _placa Placa del vehículo.
+     * @param _hashDocumento Hash del documento que respalda el evento.
+     * @param _fechaEvento Timestamp del evento.
+     * @param _propietarioHash Hash de la identificación del propietario actual.
+     * @param _soatVigente Estado del SOAT.
+     * @param _tecnomecanicaVigente Estado de la tecnomecánica.
+     * @param _impuestosAlDia Estado de los impuestos.
+     * @param _prendasAlDia Estado de las prendas.
+     * @param _multasPendientes Estado de las multas.
+     * @param _estadoRegistro Estado de validación del registro.
+     * @param _responsableRegistroHash Hash de la identificación de quien registra.
+     * @param _tipoEvento Tipo de evento ("INSCRIPCION_INICIAL", "TRASPASO", etc.).
+     * @param _marca Marca del vehículo (solo para INSCRIPCION_INICIAL).
+     * @param _modelo Modelo del vehículo (solo para INSCRIPCION_INICIAL).
+     * @param _linea Línea del vehículo (solo para INSCRIPCION_INICIAL).
+     * @param _color Color del vehículo (solo para INSCRIPCION_INICIAL).
+     */
     function registrarEventoVehicular(
-        string memory _vin,
-        string memory _placa, // Placa que debe coincidir con la registrada en INSCRIPCION_INICIAL si existe
-        bytes32 _hashDocumentoPrincipalEvento,
-        uint256 _fechaEventoTimestamp,
+        string calldata _vin,
+        string calldata _placa,
+        bytes32 _hashDocumento,
+        uint256 _fechaEvento,
         bytes32 _propietarioHash,
-        bool _soatVigenteAlEvento,
-        bool _revisionTecnoMecanicaVigenteAlEvento,
-        bool _sinMultasPendientes,
-        bool _sinImpuestosPendientes,
-        bool _sinPrendaOEmbargoActivo,
-        string memory _estadoRegistroPublico,
-        bytes32 _hashDocIdentidadPropietario,
-        string memory _tipoEvento, // "INSCRIPCION_INICIAL" o "TRASPASO"
-        string memory _marca,    // Se usará para INSCRIPCION_INICIAL
-        string memory _modelo,
-        string memory _linea,
-        string memory _color
-    ) public onlyOwner { // Aplica el modificador onlyOwner
-        VehiculoInfo storage vehiculo = vehiculos[_vin];
+        bool _soatVigente,
+        bool _tecnomecanicaVigente,
+        bool _impuestosAlDia,
+        bool _prendasAlDia,
+        bool _multasPendientes,
+        string calldata _estadoRegistro,
+        bytes32 _responsableRegistroHash,
+        string calldata _tipoEvento,
+        string calldata _marca,
+        string calldata _modelo,
+        string calldata _linea,
+        string calldata _color
+    ) external onlyOwner {
+        // CORRECCIÓN 2: Verificar la existencia del vehículo por la longitud del VIN
+        bool vehiculoExiste = (bytes(vehiculos[_vin].vin).length != 0);
 
-        // Lógica para INSCRIPCION_INICIAL
-        if (vehiculo.historial.length == 0) {
-            require(keccak256(abi.encodePacked(_tipoEvento)) == keccak256(abi.encodePacked("INSCRIPCION_INICIAL")), "Primer evento para este VIN debe ser INSCRIPCION_INICIAL.");
+        if (keccak256(abi.encodePacked(_tipoEvento)) == keccak256(abi.encodePacked("INSCRIPCION_INICIAL"))) {
+            require(!vehiculoExiste, "REGISTRO_ERROR: El VIN ya esta registrado. No se puede realizar otra INSCRIPCION_INICIAL.");
+            // La siguiente línea ya verifica si la placa está asociada a otro VIN, lo cual es redundante si el VIN ya existe.
+            // Para INSCRIPCION_INICIAL, necesitamos que la placa no esté asociada a NINGÚN VIN, y que la placa no esté vacía.
+            require(bytes(placaAVIN[_placa]).length == 0, "REGISTRO_ERROR: La placa ya esta asociada a otro VIN.");
+            require(bytes(_placa).length > 0, "REGISTRO_ERROR: La placa no puede estar vacia para INSCRIPCION_INICIAL.");
+            require(bytes(_marca).length > 0, "REGISTRO_ERROR: La marca no puede estar vacia para INSCRIPCION_INICIAL.");
+
+            vehiculos[_vin] = InfoVehiculo({
+                vin: _vin,
+                placa: _placa,
+                marca: _marca,
+                modelo: _modelo,
+                linea: _linea,
+                color: _color,
+                historial: new EventoVehicular[](0) // Inicializa un historial vacío
+            });
+            placaAVIN[_placa] = _vin;
+
+        } else {
+            require(vehiculoExiste, "REGISTRO_ERROR: El primer evento para un VIN nuevo debe ser INSCRIPCION_INICIAL.");
+            require(keccak256(abi.encodePacked(vehiculos[_vin].placa)) == keccak256(abi.encodePacked(_placa)), "REGISTRO_ERROR: La placa para el traspaso no coincide con la placa registrada del vehiculo.");
             
-            // Asignar los datos base del vehículo que serán inmutables
-            vehiculo.placa = _placa;
-            vehiculo.marca = _marca;
-            vehiculo.modelo = _modelo;
-            vehiculo.linea = _linea;
-            vehiculo.color = _color;
-            placaAVIN[_placa] = _vin; // Asociar la placa al VIN para búsqueda
-        } 
-        // Lógica para TRASPASO
-        else {
-            require(keccak256(abi.encodePacked(_tipoEvento)) == keccak256(abi.encodePacked("TRASPASO")), "Eventos posteriores a INSCRIPCION_INICIAL deben ser TRASPASO.");
-            // Si el vehículo ya existe, la placa debe coincidir con la placa original registrada
-            require(keccak256(abi.encodePacked(vehiculo.placa)) == keccak256(abi.encodePacked(_placa)), "La placa para el traspaso no coincide con la placa registrada del vehiculo.");
+            // Actualiza la placa si es un traspaso con cambio de placa (aunque no está contemplado en el tipo de evento actual, es una lógica común)
+            // if (keccak256(abi.encodePacked(_placa)) != keccak256(abi.encodePacked(vehiculos[_vin].placa))) {
+            //     delete placaAVIN[vehiculos[_vin].placa]; // Elimina la asociación antigua
+            //     vehiculos[_vin].placa = _placa;         // Actualiza la placa en el vehículo
+            //     placaAVIN[_placa] = _vin;               // Crea la nueva asociación
+            // }
+
+            // Para cualquier otro evento que no sea INSCRIPCION_INICIAL
+            require(keccak256(abi.encodePacked(_tipoEvento)) == keccak256(abi.encodePacked("TRASPASO")), "REGISTRO_ERROR: Eventos posteriores a INSCRIPCION_INICIAL deben ser TRASPASO.");
         }
-        
+
         // Añadir el nuevo evento al historial del vehículo
-        uint256 newEventoId = vehiculo.historial.length + 1; // Generar ID de evento secuencial
-        vehiculo.historial.push(TraspasoEvent(
-            newEventoId,
-            _tipoEvento,
-            _hashDocumentoPrincipalEvento,
-            _fechaEventoTimestamp,
-            _propietarioHash,
-            _soatVigenteAlEvento,
-            _revisionTecnoMecanicaVigenteAlEvento,
-            _sinMultasPendientes,
-            _sinImpuestosPendientes,
-            _sinPrendaOEmbargoActivo,
-            _estadoRegistroPublico,
-            _hashDocIdentidadPropietario
-        ));
+        vehiculos[_vin].historial.push(EventoVehicular({
+            idEvento: nextEventoId++,
+            tipoEvento: _tipoEvento,
+            hashDocumento: _hashDocumento,
+            fechaEvento: _fechaEvento,
+            propietarioHash: _propietarioHash,
+            soatVigenteAlEvento: _soatVigente,
+            tecnomecanicaVigenteAlEvento: _tecnomecanicaVigente,
+            impuestosAlDiaAlEvento: _impuestosAlDia,
+            prendasAlDiaAlEvento: _prendasAlDia,
+            multasPendientesAlEvento: _multasPendientes,
+            estadoRegistro: _estadoRegistro,
+            responsableRegistroHash: _responsableRegistroHash
+        }));
 
-        emit EventoVehicularRegistrado(_vin, vehiculo.placa, _tipoEvento, _propietarioHash, _fechaEventoTimestamp);
+        emit EventoVehicularRegistrado(_vin, _placa, _tipoEvento, _propietarioHash, _fechaEvento);
     }
 
-    // Función de consulta pública para obtener información del vehículo y su historial completo
-    function obtenerInfoVehiculoYHistorial(string memory _identificador) public view returns (
-        string memory vin,
-        string memory placa, // Ahora es 'placa' sin 'Actual', ya que es inmutable
-        string memory marca,
-        string memory modelo,
-        string memory linea,
-        string memory color,
-        TraspasoEvent[] memory historialEventos
-    ) {
-        string memory actualVin = _identificador;
-        // Si el identificador es una placa, buscar el VIN correspondiente
-        if (vehiculos[_identificador].historial.length == 0) { // Si no se encuentra como VIN directo
-            actualVin = placaAVIN[_identificador];
-            require(keccak256(abi.encodePacked(actualVin)) != keccak256(abi.encodePacked("")), "Vehiculo no encontrado por placa.");
+    /**
+     * @dev Obtiene la información completa de un vehículo y su historial.
+     * Puede buscar por VIN o por Placa.
+     * @param _identificador VIN o Placa del vehículo.
+     * @return InfoVehiculo struct completo.
+     */
+    function obtenerInfoVehiculoYHistorial(string calldata _identificador)
+        external
+        view
+        returns (InfoVehiculo memory)
+    {
+        InfoVehiculo storage vehiculo = vehiculos[_identificador];
+        if (bytes(vehiculo.vin).length == 0) { // Si no se encuentra por VIN (VIN está vacío)
+            // Si no se encuentra por VIN, intentar por Placa
+            string memory vinPorPlaca = placaAVIN[_identificador];
+            if (bytes(vinPorPlaca).length > 0) { // Si se encuentra un VIN asociado a la placa
+                vehiculo = vehiculos[vinPorPlaca];
+            } else {
+                revert("CONSULTA_ERROR: Vehiculo no encontrado por VIN ni por Placa.");
+            }
         }
-        
-        require(vehiculos[actualVin].historial.length > 0, "Vehiculo no encontrado por VIN.");
-
-        VehiculoInfo storage info = vehiculos[actualVin];
-        return (
-            actualVin,
-            info.placa, // Devuelve la placa inmutable
-            info.marca,
-            info.modelo,
-            info.linea,
-            info.color,
-            info.historial
-        );
+        return vehiculo;
     }
 
-    // Función auxiliar para obtener el propietario actual
-    function obtenerPropietarioActual(string memory _identificador) public view returns (bytes32) {
-        string memory actualVin = _identificador;
-        if (vehiculos[_identificador].historial.length == 0) {
-            actualVin = placaAVIN[_identificador];
-            require(keccak256(abi.encodePacked(actualVin)) != keccak256(abi.encodePacked("")), "Vehiculo no encontrado por placa.");
+    /**
+     * @dev Obtiene el hash del propietario actual de un vehículo.
+     * Puede buscar por VIN o por Placa.
+     * @param _identificador VIN o Placa del vehículo.
+     * @return bytes32 Hash de la identificación del propietario actual.
+     */
+    function obtenerPropietarioActual(string calldata _identificador)
+        external
+        view
+        returns (bytes32)
+    {
+        InfoVehiculo storage vehiculo = vehiculos[_identificador];
+        if (bytes(vehiculo.vin).length == 0) { // Si no se encuentra por VIN (VIN está vacío)
+            // Si no se encuentra por VIN, intentar por Placa
+            string memory vinPorPlaca = placaAVIN[_identificador];
+            if (bytes(vinPorPlaca).length > 0) { // Si se encuentra un VIN asociado a la placa
+                vehiculo = vehiculos[vinPorPlaca];
+            } else {
+                revert("CONSULTA_ERROR: Vehiculo no encontrado por VIN ni por Placa.");
+            }
         }
-        
-        require(vehiculos[actualVin].historial.length > 0, "No hay historial para este vehiculo.");
-        return vehiculos[actualVin].historial[vehiculos[actualVin].historial.length - 1].propietarioHash;
+
+        require(vehiculo.historial.length > 0, "CONSULTA_ERROR: El vehiculo no tiene historial de eventos.");
+        return vehiculo.historial[vehiculo.historial.length - 1].propietarioHash;
+    }
+
+    /**
+     * @dev Obtiene el VIN asociado a una placa.
+     * @param _placa La placa a buscar.
+     * @return El VIN asociado a la placa.
+     */
+    // CORRECCIÓN 1: Renombrar la función para evitar conflicto con el mapping
+    function obtenerVinAsociadoAPlaca(string calldata _placa) external view returns (string memory) {
+        return placaAVIN[_placa];
     }
 }
