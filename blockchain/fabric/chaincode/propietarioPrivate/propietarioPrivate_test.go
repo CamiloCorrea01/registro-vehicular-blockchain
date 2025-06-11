@@ -21,6 +21,12 @@ type MockChaincodeStub struct {
 // GetState simula la lectura del estado del ledger
 func (m *MockChaincodeStub) GetState(key string) ([]byte, error) {
 	args := m.Called(key)
+	// CORRECCIÓN: Manejar el caso donde el retorno es nil.
+	// Si el primer argumento retornado por el mock es nil, se debe convertir explícitamente a []byte(nil)
+	// para evitar un panic de conversión de interfaz.
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
 	return args.Get(0).([]byte), args.Error(1)
 }
 
@@ -125,7 +131,8 @@ func TestLeerPropietarioPrivado_NotFound(t *testing.T) {
 
 	nonExistentVIN := "NONEXISTENTVIN"
 	// Simular que no se encuentra nada para este VIN
-	mockStub.On("GetState", nonExistentVIN).Return(nil, nil)
+	// CORRECCIÓN: Pasar []byte(nil) explícitamente para el mock
+	mockStub.On("GetState", nonExistentVIN).Return([]byte(nil), nil)
 
 	// Invocar la función del chaincode
 	retrievedPropietario, err := contract.LeerPropietarioPrivado(mockCtx, nonExistentVIN)
@@ -141,14 +148,14 @@ func TestLeerPropietarioPrivado_ErrorReadingState(t *testing.T) {
 	// Configurar el mock stub y context
 	mockStub := &MockChaincodeStub{state: make(map[string][]byte)}
 	mockCtx := &MockTransactionContext{stub: mockStub}
-	mockCtx.On("GetStub").Return(mockStub)
+	mockCtx.On("GetStub").Return(mockCtx.stub) // Asegúrate de retornar el stub real del mock
 
 	errorVIN := "ERRORVIN"
 	// Simular un error al llamar a GetState
 	mockStub.On("GetState", errorVIN).Return(nil, fmt.Errorf("error simulado de GetState"))
 
 	// Invocar la función del chaincode
-	retrievedPropietario, err = contract.LeerPropietarioPrivado(mockCtx, errorVIN)
+	retrievedPropietario, err := contract.LeerPropietarioPrivado(mockCtx, errorVIN)
 	assert.NotNil(t, err, "LeerPropietarioPrivado debería retornar un error si GetState falla")
 	assert.Contains(t, err.Error(), "fallo al leer del estado del mundo", "Mensaje de error incorrecto para fallo de GetState")
 	assert.Nil(t, retrievedPropietario, "retrievedPropietario debería ser nil si GetState falla")
