@@ -1,31 +1,28 @@
 # .gitpod.yml
 
-# Define las imágenes Docker a usar para el entorno de Gitpod
 image: gitpod/workspace-full:latest
 
-# Define las variables de entorno para el espacio de trabajo
-# Estas variables se usan en los scripts para especificar versiones de Fabric.
 env:
   FABRIC_VERSION: 2.4.9
   FABRIC_CA_VERSION: 1.5.9
+  # Esta clave DEBE coincidir con una de las que te da ganache-cli --chainId 1337 --networkId 5777
+  # Usualmente la primera cuenta de Ganache.
+  ETHEREUM_DEPLOYER_PRIVATE_KEY: 0xac0974bec39a17e36ba4a6b4d238ff944bac478cbb621e06dff007f0f624fd84 # <--- ¡REEMPLAZA SI TU CLAVE DE GANACHE ES DIFERENTE!
 
-# Define las tareas que se ejecutarán en el espacio de trabajo
 tasks:
   - name: Setup Blockchain Environment
     init: |
-      # PASO 1: Verificación de Node.js y NPM (ya presentes en la imagen base)
+      echo "--- PASO 1: Verificación de Node.js y NPM ---"
       node -v
       npm -v
 
-      # PASO 2: Instalación de herramientas Ethereum
-      npm install -g truffle
-      npm install -g hardhat
-      npm install -g ganache-cli
-      truffle version
-      hardhat --version
-      ganache-cli --version
+      echo "--- PASO 2: Instalación de herramientas Ethereum ---"
+      # Instalar dependencias de Hardhat localmente
+      npm install --prefix blockchain/ethereum # Esto instalará las dependencias de tu package.json en blockchain/ethereum
+      npm install -g ganache-cli # Ganache-cli global para ejecutarlo en el background
+      npm install -g hardhat # hardhat global para usar 'hardhat' comando
 
-      # PASO 3: Configuración de Hyperledger Fabric
+      echo "--- PASO 3: Configuración de Hyperledger Fabric ---"
       mkdir -p /workspace/fabric-setup
       cd /workspace/fabric-setup
       if [ ! -d "fabric-samples" ]; then
@@ -36,46 +33,72 @@ tasks:
       cd fabric-samples
       curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh && chmod +x install-fabric.sh
       ./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker
-
-      # PASO 4: Verificación de binarios de Fabric y PATH
-      ls -l bin/
+      
+      # Añadir Fabric binarios al PATH para la sesión actual y futuras
       echo 'export PATH=$PATH:/workspace/fabric-setup/fabric-samples/bin' >> ~/.bashrc
-      source ~/.bashrc # Importante para que peer, orderer, etc. funcionen aquí.
-      peer version
-      orderer version
-      fabric-ca-client version
-
-      # PASO 5: Volver al directorio raíz del proyecto para que la terminal principal esté ahí
-      cd /workspace/registro-vehicular-blockchain
-
-    # Nueva sección `command` para levantar la red Fabric en una terminal separada
-    command: |
-      # Asegurarse de que el PATH esté disponible para este comando
       source ~/.bashrc
       
+      echo "--- PASO 4: Volver al directorio raíz del proyecto ---"
+      cd /workspace/registro-vehicular-blockchain
+
+    command: |
+      source ~/.bashrc # Asegurar PATH de Fabric en esta sub-shell
+
+      echo "--- LEVANTANDO GANACHE CLI ---"
+      # Ejecutar Ganache CLI en segundo plano
+      ganache-cli --port 8545 --chainId 1337 --networkId 5777 --accounts 10 --defaultBalanceEther 100 --mnemonic "test test test test test test test test test test test junk" > ganache.log 2>&1 &
+      GANACHE_PID=$!
+      echo "Ganache CLI corriendo en segundo plano (PID: $GANACHE_PID)"
+      sleep 5 # Dar tiempo a Ganache para iniciar
+
+      echo "--- LEVANTANDO RED HYPERLEDGER FABRIC ---"
       # Navegar al directorio de la red de pruebas de Fabric
       cd /workspace/fabric-setup/fabric-samples/test-network
+      ./network.sh down # Asegurarse de que no haya una red corriendo
+      ./network.sh up -s # Levantar la red Fabric (con -s para un solo orderer)
+      if [ $? -ne 0 ]; then echo "Error al levantar la red Fabric"; exit 1; fi
+      echo "Red Fabric levantada."
 
-      # Levantar la red Fabric (con -s para un solo orderer)
-      ./network.sh up -s
+      # Volver al directorio raíz del proyecto para despliegue de contratos
+      cd /workspace/registro-vehicular-blockchain
 
-      # Opcional: Mostrar los contenedores después de levantar la red
-      docker ps -a
+      echo "--- DESPLEGANDO CONTRATO ETHEREUM ---"
+      # Exportar la clave privada para que hardhat la use desde el .env o gitpod env
+      export PRIVATE_KEY=${ETHEREUM_DEPLOYER_PRIVATE_KEY} # Hardhat toolbox a veces usa PRIVATE_KEY
+      cd blockchain/ethereum # Moverse al directorio del package.json para ejecutar el script npm
+      npm run deploy:ganache # Ejecutar el script npm para desplegar en Ganache
+      if [ $? -ne 0 ]; then echo "Error al desplegar contrato Ethereum"; exit 1; fi
+      cd ../.. # Volver a la raíz del proyecto
+      echo "Contrato Ethereum desplegado."
 
-      # Mantener la terminal abierta para ver logs o interactuar con la red
-      # Puedes añadir un "tail -f /dev/null" o algo similar si quieres que la terminal no se cierre.
-      # O simplemente dejar que termine y se cierre, o si network.sh se queda corriendo, seguirá abierta.
-      # network.sh up -s normalmente se queda ejecutándose mientras la red está activa.
+      echo "--- DESPLEGANDO CHAINCODE FABRIC ---"
+      # Ejecutar el script de despliegue de Fabric
+      chmod +x blockchain/fabric/deploy_chaincode.sh
+      ./blockchain/fabric/deploy_chaincode.sh
+      if [ $? -ne 0 ]; then echo "Error al desplegar Chaincode Fabric"; exit 1; fi
+      echo "Chaincode Fabric desplegado."
 
-# Define los puertos que se abrirán y la acción por defecto para ellos
+      echo "--- CONFIGURACION DE BLOCKCHAIN COMPLETA ---"
+      echo "Ahora puedes iniciar tu backend y frontend."
+      # Mantener la terminal abierta, opcionalmente iniciando el backend aquí
+      # tail -f /dev/null # Opcional: mantiene la terminal abierta indefinidamente
+
+  - name: Start Backend
+    command: |
+      echo "--- Iniciando Backend ---"
+      cd backend
+      npm install # Asegúrate de que las dependencias estén instaladas
+      npm start # Asume que tu backend se inicia con 'npm start'
+    openMode: dontOpen # Para que no abra una nueva terminal de Gitpod automáticamente
+
 ports:
   - port: 3000
     onOpen: open-browser
-  - port: 8545 # Puerto para Ganache CLI
+  - port: 8545
     onOpen: ignore
-  - port: 7050 # Puerto para Orderer de Fabric
+  - port: 7050
     onOpen: ignore
-  - port: 7051 # Puerto para Peer de Fabric (Org1)
+  - port: 7051
     onOpen: ignore
-  - port: 9051 # Puerto para Peer de Fabric (Org2)
+  - port: 9051
     onOpen: ignore
