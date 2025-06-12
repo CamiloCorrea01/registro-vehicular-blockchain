@@ -14,18 +14,26 @@ tasks:
   - name: Setup Blockchain Environment
     init: |
       # PASO 1: Verificación de Node.js y NPM (ya presentes en la imagen base)
+      echo "--- 1. Verificación de Node.js y NPM ---"
       node -v
       npm -v
 
       # PASO 2: Instalación de herramientas Ethereum
-      npm install -g truffle
-      npm install -g hardhat
+      echo "--- 2. Instalación de herramientas Ethereum ---"
+      # ¡OPTIMIZADO! Instala las dependencias de Hardhat localmente en la carpeta blockchain/ethereum.
+      # Hardhat no necesita ser global si lo usas con npx.
+      npm install --prefix blockchain/ethereum 
+      
+      # ¡OPTIMIZADO! Solo instalamos ganache-cli globalmente, ya que es el servidor.
+      # Truffle se elimina porque no es necesario si usas Hardhat.
       npm install -g ganache-cli
-      truffle version
-      hardhat --version
-      ganache-cli --version
+      
+      echo "Verificando versiones de herramientas Ethereum (solo ganache-cli globalmente)"
+      ganache-cli --version || echo "ganache-cli no encontrado (o no se instaló globalmente)."
+      # No se verifica hardhat --version aquí, ya que se instala localmente.
 
       # PASO 3: Configuración de Hyperledger Fabric
+      echo "--- 3. Configuración de Hyperledger Fabric ---"
       mkdir -p /workspace/fabric-setup
       cd /workspace/fabric-setup
       if [ ! -d "fabric-samples" ]; then
@@ -38,6 +46,7 @@ tasks:
       ./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker
 
       # PASO 4: Verificación de binarios de Fabric y PATH
+      echo "--- 4. Verificación de binarios de Fabric y PATH ---"
       ls -l bin/
       echo 'export PATH=$PATH:/workspace/fabric-setup/fabric-samples/bin' >> ~/.bashrc
       source ~/.bashrc # Importante para que peer, orderer, etc. funcionen aquí.
@@ -46,27 +55,26 @@ tasks:
       fabric-ca-client version
 
       # PASO 5: Volver al directorio raíz del proyecto para que la terminal principal esté ahí
+      echo "--- 5. Volver al directorio raíz del proyecto ---"
       cd /workspace/registro-vehicular-blockchain
 
-    # Nueva sección `command` para levantar la red Fabric en una terminal separada
+    # Sección `command` para levantar la red Fabric
     command: |
       # Asegurarse de que el PATH esté disponible para este comando
-      source ~/.bashrc
+      source ~/.bashrc 
       
-      # Navegar al directorio de la red de pruebas de Fabric
+      echo "--- Navegando al directorio de la red de pruebas de Fabric ---"
       cd /workspace/fabric-setup/fabric-samples/test-network
 
-      # Levantar la red Fabric (con -s para un solo orderer)
+      echo "--- Levantando la red Fabric ---"
       ./network.sh up -s
 
-      # Opcional: Mostrar los contenedores después de levantar la red
+      echo "--- Contenedores Docker de Fabric ---"
       docker ps -a
 
-      # Mantener la terminal abierta para ver logs o interactuar con la red
-      # Puedes añadir un "tail -f /dev/null" o algo similar si quieres que la terminal no se cierre.
-      # O simplemente dejar que termine y se cierre, o si network.sh se queda corriendo, seguirá abierta.
-      # network.sh up -s normalmente se queda ejecutándose mientras la red está activa.
-
+      echo "--- Red Fabric Levantada. Terminal principal activa. ---"
+      sleep infinity # Mantiene la terminal abierta indefinidamente
+      
 # Define los puertos que se abrirán y la acción por defecto para ellos
 ports:
   - port: 3000
