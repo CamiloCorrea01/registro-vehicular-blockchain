@@ -38,13 +38,9 @@ tasks:
 
       # PASO 2: Instalación de herramientas Ethereum
 
-      npm install -g truffle
-
       npm install -g hardhat
 
       npm install -g ganache-cli
-
-      truffle version
 
       hardhat --version
 
@@ -158,4 +154,4 @@ ports:
 
   - port: 9051 # Puerto para Peer de Fabric (Org2)
 
-    onOpen: ignore
+    onOpen: ignore,
