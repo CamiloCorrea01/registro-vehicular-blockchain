@@ -1,0 +1,329 @@
+{
+  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "abi": [
+    {
+      "type": "constructor",
+      "stateMutability": "undefined",
+      "payable": false,
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "OwnableInvalidOwner",
+      "inputs": [
+        {
+          "type": "address",
+          "name": "owner"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "OwnableUnauthorizedAccount",
+      "inputs": [
+        {
+          "type": "address",
+          "name": "account"
+        }
+      ]
+    },
+    {
+      "type": "event",
+      "anonymous": false,
+      "name": "EventoVehicularRegistrado",
+      "inputs": [
+        {
+          "type": "string",
+          "name": "vin",
+          "indexed": true
+        },
+        {
+          "type": "string",
+          "name": "placa",
+          "indexed": true
+        },
+        {
+          "type": "string",
+          "name": "tipoEvento",
+          "indexed": false
+        },
+        {
+          "type": "bytes32",
+          "name": "propietarioHash",
+          "indexed": true
+        },
+        {
+          "type": "uint256",
+          "name": "fechaEvento",
+          "indexed": false
+        }
+      ]
+    },
+    {
+      "type": "event",
+      "anonymous": false,
+      "name": "OwnershipTransferred",
+      "inputs": [
+        {
+          "type": "address",
+          "name": "previousOwner",
+          "indexed": true
+        },
+        {
+          "type": "address",
+          "name": "newOwner",
+          "indexed": true
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "obtenerInfoVehiculoYHistorial",
+      "constant": true,
+      "stateMutability": "view",
+      "payable": false,
+      "inputs": [
+        {
+          "type": "string",
+          "name": "_identificador"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "tuple",
+          "name": "",
+          "components": [
+            {
+              "type": "string",
+              "name": "vin"
+            },
+            {
+              "type": "string",
+              "name": "placa"
+            },
+            {
+              "type": "string",
+              "name": "marca"
+            },
+            {
+              "type": "string",
+              "name": "modelo"
+            },
+            {
+              "type": "string",
+              "name": "linea"
+            },
+            {
+              "type": "string",
+              "name": "color"
+            },
+            {
+              "type": "tuple[]",
+              "name": "historial",
+              "components": [
+                {
+                  "type": "uint256",
+                  "name": "idEvento"
+                },
+                {
+                  "type": "string",
+                  "name": "tipoEvento"
+                },
+                {
+                  "type": "bytes32",
+                  "name": "hashDocumento"
+                },
+                {
+                  "type": "uint256",
+                  "name": "fechaEvento"
+                },
+                {
+                  "type": "bytes32",
+                  "name": "propietarioHash"
+                },
+                {
+                  "type": "bool",
+                  "name": "soatVigenteAlEvento"
+                },
+                {
+                  "type": "bool",
+                  "name": "tecnomecanicaVigenteAlEvento"
+                },
+                {
+                  "type": "bool",
+                  "name": "impuestosAlDiaAlEvento"
+                },
+                {
+                  "type": "bool",
+                  "name": "prendasAlDiaAlEvento"
+                },
+                {
+                  "type": "bool",
+                  "name": "multasPendientesAlEvento"
+                },
+                {
+                  "type": "string",
+                  "name": "estadoRegistro"
+                },
+                {
+                  "type": "bytes32",
+                  "name": "responsableRegistroHash"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "obtenerPropietarioActual",
+      "constant": true,
+      "stateMutability": "view",
+      "payable": false,
+      "inputs": [
+        {
+          "type": "string",
+          "name": "_identificador"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "bytes32",
+          "name": ""
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "obtenerVinAsociadoAPlaca",
+      "constant": true,
+      "stateMutability": "view",
+      "payable": false,
+      "inputs": [
+        {
+          "type": "string",
+          "name": "_placa"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "string",
+          "name": ""
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "owner",
+      "constant": true,
+      "stateMutability": "view",
+      "payable": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "type": "address",
+          "name": ""
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "registrarEventoVehicular",
+      "constant": false,
+      "payable": false,
+      "inputs": [
+        {
+          "type": "string",
+          "name": "_vin"
+        },
+        {
+          "type": "string",
+          "name": "_placa"
+        },
+        {
+          "type": "bytes32",
+          "name": "_hashDocumento"
+        },
+        {
+          "type": "uint256",
+          "name": "_fechaEvento"
+        },
+        {
+          "type": "bytes32",
+          "name": "_propietarioHash"
+        },
+        {
+          "type": "bool",
+          "name": "_soatVigente"
+        },
+        {
+          "type": "bool",
+          "name": "_tecnomecanicaVigente"
+        },
+        {
+          "type": "bool",
+          "name": "_impuestosAlDia"
+        },
+        {
+          "type": "bool",
+          "name": "_prendasAlDia"
+        },
+        {
+          "type": "bool",
+          "name": "_multasPendientes"
+        },
+        {
+          "type": "string",
+          "name": "_estadoRegistro"
+        },
+        {
+          "type": "bytes32",
+          "name": "_responsableRegistroHash"
+        },
+        {
+          "type": "string",
+          "name": "_tipoEvento"
+        },
+        {
+          "type": "string",
+          "name": "_marca"
+        },
+        {
+          "type": "string",
+          "name": "_modelo"
+        },
+        {
+          "type": "string",
+          "name": "_linea"
+        },
+        {
+          "type": "string",
+          "name": "_color"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "renounceOwnership",
+      "constant": false,
+      "payable": false,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "transferOwnership",
+      "constant": false,
+      "payable": false,
+      "inputs": [
+        {
+          "type": "address",
+          "name": "newOwner"
+        }
+      ],
+      "outputs": []
+    }
+  ]
+}

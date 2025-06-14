@@ -4,7 +4,6 @@
 image: gitpod/workspace-full:latest
 
 # Define las variables de entorno para el espacio de trabajo
-# Estas variables se usan en los scripts para especificar versiones de Fabric.
 env:
   FABRIC_VERSION: 2.4.9
   FABRIC_CA_VERSION: 1.5.9
@@ -13,17 +12,23 @@ env:
 tasks:
   - name: Setup Blockchain Environment
     init: |
-      # PASO 1: Verificación de Node.js y NPM (ya presentes en la imagen base)
+      echo "--- PASO 1: Configurando Node.js y NPM ---"
       node -v
       npm -v
 
-      # PASO 2: Instalación de herramientas Ethereum
+      echo "--- PASO 2: Instalando Hardhat y dependencias de Ethereum ---"
+      # Instala herramientas globales (si no están ya)
       npm install -g hardhat
       npm install -g ganache-cli
       hardhat --version
       ganache-cli --version
 
-      # PASO 3: Configuración de Hyperledger Fabric
+      # Instala las dependencias específicas del proyecto Ethereum
+      cd /workspace/registro-vehicular-blockchain/blockchain/ethereum
+      npm install
+      cd /workspace/registro-vehicular-blockchain # Volver a la raíz del proyecto
+
+      echo "--- PASO 3: Configurando Hyperledger Fabric ---"
       mkdir -p /workspace/fabric-setup
       cd /workspace/fabric-setup
       if [ ! -d "fabric-samples" ]; then
@@ -32,48 +37,80 @@ tasks:
         echo "hyperledger/fabric-samples ya existe. Saltando clonación."
       fi
       cd fabric-samples
+      # Descarga los scripts de instalación si no existen o los actualiza
       curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh && chmod +x install-fabric.sh
+      # Ejecuta el script para descargar binarios y imágenes Docker de Fabric
       ./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker
 
-      # PASO 4: Verificación de binarios de Fabric y PATH
+      echo "--- PASO 4: Verificando binarios de Fabric y PATH ---"
       ls -l bin/
+      # Añade los binarios de Fabric al PATH. Gitpod recarga .bashrc para cada nueva terminal.
       echo 'export PATH=$PATH:/workspace/fabric-setup/fabric-samples/bin' >> ~/.bashrc
-      source ~/.bashrc # Importante para que peer, orderer, etc. funcionen aquí.
-      peer version
-      orderer version
-      fabric-ca-client version
-
-      # PASO 5: Volver al directorio raíz del proyecto para que la terminal principal esté ahí
-      cd /workspace/registro-vehicular-blockchain
-
-    # Nueva sección `command` para levantar la red Fabric en una terminal separada
-    command: |
-      # Asegurarse de que el PATH esté disponible para este comando
-      source ~/.bashrc
       
-      # Navegar al directorio de la red de pruebas de Fabric
+      echo "--- PASO 5: Volviendo al directorio raíz del proyecto ---"
+      cd /workspace/registro-vehicular-blockchain
+    
+  # Tarea 1: Levantar la Hardhat Network en modo desarrollo (se mantiene ejecutando)
+  - name: Start Hardhat Node
+    # Se ejecutará en una terminal separada
+    command: |
+      echo "--- Iniciando Hardhat Network en modo desarrollo (http://localhost:8545) ---"
+      cd /workspace/registro-vehicular-blockchain/blockchain/ethereum
+      # Esperar unos segundos para asegurar que Hardhat Node esté completamente levantado
+      sleep 10 # Puedes ajustar este valor si sigue fallando
+      # 'npx hardhat node' levantará el nodo y se quedará escuchando
+      npx hardhat node
+
+  # Tarea 2: Desplegar el contrato Ethereum en la Hardhat Network
+  # Esta tarea depende de que 'Start Hardhat Node' esté en ejecución.
+  - name: Deploy Ethereum Contract
+    dependsOn: [Start Hardhat Node] 
+    command: |
+      echo "--- Desplegando el contrato Ethereum en Hardhat Network ---"
+      cd /workspace/registro-vehicular-blockchain/blockchain/ethereum
+      # Esperar unos segundos para asegurar que Hardhat Node esté completamente levantado
+      sleep 10 # Puedes ajustar este valor si sigue fallando
+      # Usamos --network localhost para asegurar que se conecte al nodo Hardhat ya levantado
+      npx hardhat run scripts/deploy.js --network localhost
+
+  # Tarea 3: Levantar la red Hyperledger Fabric
+  # Esta tarea depende de que el entorno de Fabric esté configurado.
+  - name: Start Hyperledger Fabric Network
+    dependsOn: [Setup Blockchain Environment] 
+    command: |
+      echo "--- Levantando Hyperledger Fabric Network ---"
+      # Asegurarse de que los binarios de Fabric estén en el PATH para esta terminal
+      source ~/.bashrc
       cd /workspace/fabric-setup/fabric-samples/test-network
-
-      # Levantar la red Fabric (con -s para un solo orderer)
+      # Levanta la red Fabric de prueba (con un solo orderer)
       ./network.sh up -s
-
-      # Opcional: Mostrar los contenedores después de levantar la red
+      echo "--- Contenedores Docker de Fabric: ---"
       docker ps -a
+      # Esta terminal se mantendrá abierta mientras la red Fabric esté activa.
+      # Si network.sh llegara a terminar y cerrar la terminal, puedes usar:
+      # `tail -f /dev/null` para mantenerla abierta y ver sus logs.
 
-      # Mantener la terminal abierta para ver logs o interactuar con la red
-      # Puedes añadir un "tail -f /dev/null" o algo similar si quieres que la terminal no se cierre.
-      # O simplemente dejar que termine y se cierre, o si network.sh se queda corriendo, seguirá abierta.
-      # network.sh up -s normalmente se queda ejecutándose mientras la red está activa.
+  # Tarea 4: Iniciar el backend
+  # Esta tarea depende de que ambos contratos (Ethereum y Fabric) estén listos.
+  - name: Start Backend
+    dependsOn: [Deploy Ethereum Contract, Start Hyperledger Fabric Network] 
+    command: |
+      echo "--- Iniciando el Backend ---"
+      cd /workspace/registro-vehicular-blockchain/backend
+      # Instala las dependencias del backend (solo si no están ya instaladas, seguro para cada inicio)
+      npm install
+      # Inicia tu servidor backend
+      npm start
 
 # Define los puertos que se abrirán y la acción por defecto para ellos
 ports:
-  - port: 3000
-    onOpen: open-browser
-  - port: 8545 # Puerto para Ganache CLI
-    onOpen: ignore
+  - port: 3000 # Puerto típico para un backend web o frontend de desarrollo
+    onOpen: open-browser # Abre el navegador automáticamente a este puerto
+  - port: 8545 # Puerto para Hardhat Network
+    onOpen: ignore     # Ignora, ya que es para comunicación interna
   - port: 7050 # Puerto para Orderer de Fabric
-    onOpen: ignore
+    onOpen: ignore     # Ignora
   - port: 7051 # Puerto para Peer de Fabric (Org1)
-    onOpen: ignore
+    onOpen: ignore     # Ignora
   - port: 9051 # Puerto para Peer de Fabric (Org2)
-    onOpen: ignore
+    onOpen: ignore     # Ignora

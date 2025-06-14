@@ -139,7 +139,9 @@ describe("RegistroVehicularPublico", function () {
         );
         expect.fail("Se esperaba una excepción, pero no se lanzó.");
       } catch (error) {
-        expect(error.message).to.match(/not the owner|sending transactions/i);
+        // console.log("Mensaje de error completo:", error.message);
+        // expect(error.message).to.match(/Ownable: caller is not the owner/i);
+        expect(error.message).to.include('OwnableUnauthorizedAccount')
       }
     });
 
