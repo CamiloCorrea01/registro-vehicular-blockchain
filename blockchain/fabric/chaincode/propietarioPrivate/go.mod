@@ -1,12 +1,10 @@
 module github.com/Camilo-Correa/registro-vehicular-blockchain/blockchain/fabric/chaincode/propietarioPrivate
 
-go 1.22.0 // Versión Go compatible con Fabric 2.x (Go 1.14 es el mínimo para v2.0.0)
-
-toolchain go1.24.3
+go 1.18 // ¡Esta es la versión que necesitamos!
 
 require (
-	github.com/hyperledger/fabric-chaincode-go v0.0.0-20230731094759-d626e9ab09b9
-	github.com/hyperledger/fabric-contract-api-go v1.2.2
+	github.com/hyperledger/fabric-chaincode-go v0.0.0-20220720122508-9207360bbddd
+	github.com/hyperledger/fabric-contract-api-go v1.2.0
 	github.com/stretchr/testify v1.10.0
 )
 
@@ -35,11 +33,15 @@ require (
 	golang.org/x/sys v0.29.0 // indirect
 	golang.org/x/text v0.21.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20250115164207-1a7da9e5054f // indirect
-	google.golang.org/grpc v1.70.0 // indirect
-	google.golang.org/protobuf v1.36.5 // indirect
+	google.golang.org/grpc v1.58.0 // indirect
+	google.golang.org/protobuf v1.36.3 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
 // Excluir explícitamente la versión v2.5.5 para evitar el error "unknown revision".
-// Esto es un workaround para el problema de resolución indirecta que estamos viendo.
 exclude github.com/hyperledger/fabric-chaincode-go/v2 v2.5.5
+
+// Forzar versiones específicas de dependencias problemáticas
+replace google.golang.org/grpc => google.golang.org/grpc v1.58.0
+
+replace google.golang.org/protobuf => google.golang.org/protobuf v1.30.0
