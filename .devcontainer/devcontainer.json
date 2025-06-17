@@ -1,0 +1,56 @@
+{
+    "name": "Registro Vehicular Blockchain",
+    "image": "mcr.microsoft.com/devcontainers/universal:latest",
+    "features": {
+        // Necesario para que Docker funcione dentro del Codespace (para Fabric)
+        "ghcr.io/devcontainers/features/docker-in-docker:2": {
+            "version": "latest"
+        },
+        // Instalación de Go
+        "ghcr.io/devcontainers/features/go:1": {
+            "version": "1.21" // Asegúrate de que esta sea la versión de Go que necesitas para tus chaincodes.
+        },
+        // Instalación de Node.js
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "20" // Ajusta a la versión de Node.js que uses (ej. "18", "20").
+        }
+    },
+    // Comandos que se ejecutan después de que el contenedor base está listo y las características instaladas.
+    // Esto es equivalente a tu sección 'init' en Gitpod.
+    "postCreateCommand": "bash .devcontainer/setup.sh",
+    
+    // Comandos que se ejecutan en terminales separadas una vez que el codespace está listo.
+    // Esto es equivalente a tus secciones 'command' en Gitpod.
+    // Nota: Codespaces no tiene un equivalente directo de 'dependsOn' para tasks nombradas.
+    // Tendremos que manejar la secuenciación de Hardhat y Fabric DENTRO de los scripts.
+    "postAttachCommand": {
+        "start-ethereum": "bash .devcontainer/start-services.sh ethereum",
+        "start-fabric": "bash .devcontainer/start-services.sh fabric",
+        "start-backend": "bash .devcontainer/start-services.sh backend"
+    },
+
+    // Reenvío y manejo de puertos
+    "portsAttributes": {
+        "3000": { "onAutoForward": "openBrowser" }, // Para tu frontend/backend principal
+        "8545": { "onAutoForward": "ignore" },      // Hardhat Network
+        "7050": { "onAutoForward": "ignore" },      // Fabric Orderer
+        "7051": { "onAutoForward": "ignore" },      // Fabric Peer (Org1)
+        "9051": { "onAutoForward": "ignore" }       // Fabric Peer (Org2)
+    },
+    // Extensiones de VS Code a instalar automáticamente
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.go",
+                "dbaeumer.vscode-eslint",
+                "JuanBlanco.solidity",
+                "ms-azuretools.vscode-docker" // Muy útil para ver contenedores Docker
+            ]
+        }
+    },
+    // Variables de entorno específicas del codespace
+    "containerEnv": {
+        "FABRIC_VERSION": "2.4.9",
+        "FABRIC_CA_VERSION": "1.5.9"
+    }
+}
