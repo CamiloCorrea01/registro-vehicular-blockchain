@@ -4,6 +4,7 @@
   "description": "Backend for dApp aplication ",
   "main": "index.js",
   "scripts": {
+    "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
@@ -17,11 +18,12 @@
   "author": "Cristian Camilo Correa Fuentes",
   "license": "ISC",
   "dependencies": {
-    "bcryptjs": "^3.0.2",
-    "dotenv": "^16.5.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
     "ethers": "^5.7.2",
-    "express": "^5.1.0",
+    "express": "^4.19.2",
+    "fabric-network": "^2.5.4",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.16.0"
+    "mongoose": "^8.4.3"
   }
 }
