@@ -4,7 +4,7 @@ const app = require('./src/app'); // Importa la instancia de la aplicación Expr
 const connectDB = require('./src/config/database'); // Importa la función de conexión a la DB
 const { connectEthereum, connectFabric, getFabricGateway, USE_MOCKS } = require('./src/config/blockchain'); // Importa las funciones de conexión a blockchain
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000; // estalbecer el puerto o en su defecto el que este disponible
 
 // Conectar a la base de datos MongoDB
 connectDB();
@@ -36,7 +36,7 @@ const startServer = async () => {
 
     } catch (error) {
         console.error('Fallo al iniciar el backend (conexión a blockchain/DB):', error);
-        process.exit(1); // Salir si no se pueden establecer las conexiones cruciales
+        process.exit(1); // Salir si no se pueden establecer las conexiones 
     }
 };
 
