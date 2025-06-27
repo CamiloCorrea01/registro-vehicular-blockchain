@@ -25,7 +25,7 @@ const registerUser = async (req, res) => {
             username,
             email,
             password,
-            role: role || 'usuario', // Si no se especifica rol, por defecto es 'usuario'
+            role: role ? role.toLowerCase() : 'usuario', // Si no se especifica rol, por defecto es 'usuario'
             cedula: role === 'usuario' ? cedula : undefined, // Cédula solo para rol 'usuario'
             responsableId: role === 'organismo_transito' ? responsableId : undefined // ID para rol 'organismo_transito'
         });

@@ -6,10 +6,10 @@ const connectDB = async () => {
             // useNewUrlParser: true,
             // useUnifiedTopology: true,
         });
-        console.log(`✅ MongoDB Conectado: ${conn.connection.host}`);
+        console.log(`MongoDB Conectado: ${conn.connection.host}`);
     } catch (error) {
-        console.error(`❌ Error de Conexión a MongoDB: ${error.message}`);
-        process.exit(1); // Salir del proceso si la conexión falla
+        console.error(`Error de Conexión a MongoDB: ${error.message}`);
+        process.exit(1); // Salir si la conexión falla
     }
 };
 

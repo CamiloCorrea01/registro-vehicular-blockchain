@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs'); // Importar bcryptjs
+const bcrypt = require('bcryptjs');
 
 const UserSchema = new mongoose.Schema({
     username: {
@@ -14,7 +14,7 @@ const UserSchema = new mongoose.Schema({
         unique: true,
         trim: true,
         lowercase: true,
-        match: [/.+@.+\..+/, 'Por favor, ingrese un email válido'] // Validación básica de email
+        match: [/.+@.+\..+/, 'Por favor, ingrese un email válido'] // Validación básica de email con regex
     },
     password: {
         type: String,
@@ -24,7 +24,8 @@ const UserSchema = new mongoose.Schema({
     role: {
         type: String,
         enum: ['usuario', 'organismo_transito'], // Roles permitidos
-        default: 'usuario'
+        default: 'usuario',
+        set: (value) => value.toLowerCase() 
     },
     cedula: { // Añadir campo para la cédula, importante para el propietarioHash
         type: String,
