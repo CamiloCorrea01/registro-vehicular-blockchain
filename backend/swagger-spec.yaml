@@ -1,0 +1,497 @@
+    openapi: 3.0.0
+    info:
+      title: API de Registro Vehicular Descentralizado
+      version: 1.0.0
+      description: API Backend para la gestión de vehículos y traspasos utilizando tecnología blockchain (Ethereum y Hyperledger Fabric) y MongoDB.
+      contact:
+        email: tu.email@example.com
+    servers:
+      - url: http://localhost:3000/api
+        description: Servidor de Desarrollo Local
+    tags:
+      - name: Autenticación
+        description: Operaciones de registro e inicio de sesión de usuarios.
+      - name: Vehículos (Público)
+        description: Endpoints para consulta pública del historial de vehículos.
+      - name: Vehículos (Privado)
+        description: Endpoints protegidos para la gestión de vehículos por usuarios y organismos de tránsito.
+      - name: Solicitudes de Traspaso
+        description: Endpoints para iniciar y gestionar solicitudes de traspaso.
+
+    paths:
+      /auth/register:
+        post:
+          summary: Registra un nuevo usuario en la plataforma.
+          tags:
+            - Autenticación
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    username:
+                      type: string
+                      example: "nuevo_usuario"
+                    email:
+                      type: string
+                      format: email
+                      example: "nuevo@example.com"
+                    password:
+                      type: string
+                      format: password
+                      example: "nuevapassword"
+                    role:
+                      type: string
+                      enum: [ "usuario", "organismo_transito" ]
+                      example: "usuario"
+                    cedula:
+                      type: string
+                      description: Requerido para rol 'usuario'.
+                      example: "987654321"
+                    responsableId:
+                      type: string
+                      description: Requerido para rol 'organismo_transito'.
+                      example: "ORGTRANSITO001"
+          responses:
+            '201':
+              description: Usuario registrado exitosamente.
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      _id:
+                        type: string
+                      username:
+                        type: string
+                      email:
+                        type: string
+                      role:
+                        type: string
+                      cedula:
+                        type: string
+                      token:
+                        type: string
+            '400':
+              description: Datos de registro inválidos.
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+            '500':
+              description: Error del servidor.
+
+      /auth/login:
+        post:
+          summary: Inicia sesión de un usuario y devuelve un token JWT.
+          tags:
+            - Autenticación
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    email:
+                      type: string
+                      format: email
+                      example: "usuario1@example.com"
+                    password:
+                      type: string
+                      format: password
+                      example: "password123"
+          responses:
+            '200':
+              description: Inicio de sesión exitoso.
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      _id:
+                        type: string
+                      username:
+                        type: string
+                      email:
+                        type: string
+                      role:
+                        type: string
+                      cedula:
+                        type: string
+                      token:
+                        type: string
+            '401':
+              description: Credenciales inválidas.
+            '500':
+              description: Error del servidor.
+
+      /vehicles/{identifier}/history:
+        get:
+          summary: Obtiene el historial de trazabilidad público de un vehículo por VIN o Placa.
+          tags:
+            - Vehículos (Público)
+          parameters:
+            - in: path
+              name: identifier
+              required: true
+              schema:
+                type: string
+                example: "VIN123"
+              description: VIN o Placa del vehículo.
+          responses:
+            '200':
+              description: Historial del vehículo obtenido exitosamente.
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      vin:
+                        type: string
+                      placa:
+                        type: string
+                      marca:
+                        type: string
+                      modelo:
+                        type: string
+                      linea:
+                        type: string
+                      color:
+                        type: string
+                      historial:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            idEvento:
+                              type: number
+                            tipoEvento:
+                              type: string
+                            hashDocumento:
+                              type: string
+                            fechaEvento:
+                              type: number
+                            propietarioHash:
+                              type: string
+                            soatVigenteAlEvento:
+                              type: boolean
+                            tecnomecanicaVigenteAlEvento:
+                              type: boolean
+                            impuestosAlDiaAlEvento:
+                              type: boolean
+                            prendasAlDiaAlEvento:
+                              type: boolean
+                            multasPendientesAlEvento:
+                              type: boolean
+                            estadoRegistro:
+                              type: string
+                            responsableRegistroHash:
+                              type: string
+                      currentPropietarioHash:
+                        type: string
+            '400':
+              description: Identificador es requerido.
+            '404':
+              description: Vehículo no encontrado.
+            '500':
+              description: Error del servidor.
+
+      /vehicles/initial-registration:
+        post:
+          summary: Registra la inscripción inicial de un vehículo nuevo.
+          tags:
+            - Vehículos (Privado)
+          security:
+            - bearerAuth: []
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    vin:
+                      type: string
+                      example: "VIN789"
+                    placa:
+                      type: string
+                      example: "NEW-456"
+                    marca:
+                      type: string
+                      example: "Ford"
+                    modelo:
+                      type: string
+                      example: "Fiesta"
+                    linea:
+                      type: string
+                      example: "Compacto"
+                    color:
+                      type: string
+                      example: "Rojo"
+                    cedulaPropietario:
+                      type: string
+                      example: "987654321"
+                    hashDocumento:
+                      type: string
+                      example: "0xabc123def456789"
+                    fechaEvento:
+                      type: number
+                      format: int64
+                      example: 1719324000000 # Timestamp en milisegundos
+                    soatVigente:
+                      type: boolean
+                      example: true
+                    tecnomecanicaVigente:
+                      type: boolean
+                      example: true
+                    impuestosAlDia:
+                      type: boolean
+                      example: true
+                    prendasAlDia:
+                      type: boolean
+                      example: false
+                    multasPendientes:
+                      type: boolean
+                      example: false
+          responses:
+            '201':
+              description: Vehículo registrado exitosamente.
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                      ethTxHash:
+                        type: string
+                      vin:
+                        type: string
+                      propietarioHash:
+                        type: string
+            '400':
+              description: Faltan campos obligatorios.
+            '403':
+              description: Acceso denegado (solo Organismo de Tránsito).
+            '500':
+              description: Error del servidor.
+
+      /vehicles/transfer-request:
+        post:
+          summary: Inicia una solicitud de traspaso de vehículo.
+          tags:
+            - Solicitudes de Traspaso
+          security:
+            - bearerAuth: []
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    vehicleVIN:
+                      type: string
+                      example: "VIN123"
+                    newOwnerCedula:
+                      type: string
+                      example: "987654321"
+                    documentHash:
+                      type: string
+                      example: "0xcontracthash123"
+          responses:
+            '201':
+              description: Solicitud de traspaso iniciada exitosamente.
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                      requestId:
+                        type: string
+            '400':
+              description: Faltan campos obligatorios o solicitud duplicada.
+            '403':
+              description: Acceso denegado (usuario no propietario).
+            '500':
+              description: Error del servidor.
+
+      /organismo-transito/pending-transfers:
+        get:
+          summary: Obtiene las solicitudes de traspaso pendientes de aprobación para el Organismo de Tránsito.
+          tags:
+            - Solicitudes de Traspaso
+          security:
+            - bearerAuth: []
+          responses:
+            '200':
+              description: Solicitudes pendientes obtenidas exitosamente.
+              content:
+                application/json:
+                  schema:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        _id:
+                          type: string
+                        vehicleVIN:
+                          type: string
+                        requesterUser:
+                          type: object
+                          properties:
+                            _id:
+                              type: string
+                            username:
+                              type: string
+                            email:
+                              type: string
+                            cedula:
+                              type: string
+                        requesterCedula:
+                          type: string
+                        newOwnerCedula:
+                          type: string
+                        documentHash:
+                          type: string
+                        status:
+                          type: string
+                          enum: [ "PENDING_ORG_TRANSITO_APPROVAL", "COMPLETED", "REJECTED" ]
+                        createdAt:
+                          type: string
+                          format: date-time
+                        updatedAt:
+                          type: string
+                          format: date-time
+            '401':
+              description: No autorizado, no hay token o token fallido.
+            '403':
+              description: Acceso denegado (solo Organismo de Tránsito).
+            '500':
+              description: Error del servidor.
+
+      /vehicles/complete-transfer:
+        post:
+          summary: Aprueba y registra un traspaso de vehículo en las blockchains.
+          tags:
+            - Solicitudes de Traspaso
+          security:
+            - bearerAuth: []
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    requestId:
+                      type: string
+                      description: ID de la solicitud de traspaso obtenida de /vehicles/transfer-request.
+                      example: "60c72b2f9f1a2a001c8c4a92"
+                    vin:
+                      type: string
+                      example: "VIN123"
+                    placa:
+                      type: string
+                      example: "ABC-123"
+                    newOwnerCedula:
+                      type: string
+                      example: "987654321"
+                    documentHash:
+                      type: string
+                      example: "0xcontracthash123"
+                    fechaEvento:
+                      type: number
+                      format: int64
+                      example: 1719324000000 # Timestamp en milisegundos
+                    soatVigente:
+                      type: boolean
+                      example: true
+                    tecnomecanicaVigente:
+                      type: boolean
+                      example: true
+                    impuestosAlDia:
+                      type: boolean
+                      example: true
+                    prendasAlDia:
+                      type: boolean
+                      example: false
+                    multasPendientes:
+                      type: boolean
+                      example: false
+          responses:
+            '200':
+              description: Traspaso completado y registrado exitosamente.
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                      ethTxHash:
+                        type: string
+                      vin:
+                        type: string
+                      nuevoPropietarioHash:
+                        type: string
+            '400':
+              description: Faltan campos obligatorios.
+            '403':
+              description: Acceso denegado (solo Organismo de Tránsito).
+            '404':
+              description: Solicitud de traspaso no encontrada o no está pendiente de aprobación.
+            '500':
+              description: Error del servidor.
+
+      /users/me/vehicles:
+        get:
+          summary: Obtiene la lista de vehículos que el usuario autenticado posee.
+          tags:
+            - Vehículos (Privado)
+          security:
+            - bearerAuth: []
+          responses:
+            '200':
+              description: Lista de vehículos obtenida exitosamente.
+              content:
+                application/json:
+                  schema:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        vin:
+                          type: string
+                        placa:
+                          type: string
+                        marca:
+                          type: string
+                        modelo:
+                          type: string
+                        linea:
+                          type: string
+                        color:
+                          type: string
+            '401':
+              description: No autorizado, no hay token o token fallido.
+            '403':
+              description: Acceso denegado (solo usuarios normales).
+            '500':
+              description: Error del servidor.
+
+    components:
+      securitySchemes:
+        bearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+    
