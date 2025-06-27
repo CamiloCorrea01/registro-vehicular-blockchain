@@ -1,9 +1,11 @@
-// backend/src/services/ethereumService.mock.js
-const { keccak256 } = require('ethers/lib/utils'); // Necesitarás ethers para generar hashes
+const { keccak256 } = require('ethers/lib/utils');
 
-// Datos de simulación - Puedes hacerlos más complejos si lo necesitas
+// Función auxiliar para generar el mismo hash que en utils/hashUtils
+const generateMockHash = (data) => keccak256(Buffer.from(data));
+
+
 const MOCK_VEHICLES_DATA = {
-    "VIN123": {
+    "VIN123": { // Este VIN está asociado a "usuario1" (cedula: "123456789")
         vin: "VIN123",
         placa: "ABC-123",
         marca: "Toyota",
@@ -14,35 +16,35 @@ const MOCK_VEHICLES_DATA = {
             {
                 idEvento: 1,
                 tipoEvento: "INSCRIPCION_INICIAL",
-                hashDocumento: keccak256(Buffer.from("docHash1")),
-                fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 365, // Hace 1 año
-                propietarioHash: keccak256(Buffer.from("CEDULA12345")), // Primer dueño
+                hashDocumento: generateMockHash("docHash1_initial"),
+                fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 365 * 2, // Hace 2 años
+                propietarioHash: generateMockHash("CEDULA_ANTERIOR_1"), // Propietario original (no registrado en tu BD actual)
                 soatVigenteAlEvento: true,
                 tecnomecanicaVigenteAlEvento: true,
                 impuestosAlDiaAlEvento: true,
                 prendasAlDiaAlEvento: false,
                 multasPendientesAlEvento: false,
                 estadoRegistro: "ACTIVO",
-                responsableRegistroHash: keccak256(Buffer.from("ORG_TRANSITO_ID"))
+                responsableRegistroHash: generateMockHash("ORGTRANSITO001") // Hash del responsableId del Organismo
             },
             {
                 idEvento: 2,
                 tipoEvento: "TRASPASO",
-                hashDocumento: keccak256(Buffer.from("docHash2")),
-                fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 180, // Hace 6 meses
-                propietarioHash: keccak256(Buffer.from("CEDULA67890")), // Nuevo dueño
+                hashDocumento: generateMockHash("docHash2_transfer"),
+                fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 365, // Hace 1 año
+                propietarioHash: generateMockHash("123456789"), // Nuevo dueño: cedula de "usuario1"
                 soatVigenteAlEvento: true,
                 tecnomecanicaVigenteAlEvento: true,
                 impuestosAlDiaAlEvento: true,
                 prendasAlDiaAlEvento: false,
                 multasPendientesAlEvento: false,
                 estadoRegistro: "ACTIVO",
-                responsableRegistroHash: keccak256(Buffer.from("ORG_TRANSITO_ID"))
+                responsableRegistroHash: generateMockHash("ORGTRANSITO001") // Hash del responsableId del Organismo
             }
         ],
-        currentPropietarioHash: keccak256(Buffer.from("CEDULA67890")) // Propietario actual
+        currentPropietarioHash: generateMockHash("123456789") // Propietario actual para VIN123: cedula de "usuario1"
     },
-    "VIN456": {
+    "VIN456": { // Este VIN está asociado a "nuevo_usuario" (cedula: "987654321")
         vin: "VIN456",
         placa: "XYZ-789",
         marca: "Honda",
@@ -53,19 +55,19 @@ const MOCK_VEHICLES_DATA = {
             {
                 idEvento: 1,
                 tipoEvento: "INSCRIPCION_INICIAL",
-                hashDocumento: keccak256(Buffer.from("docHash3")),
+                hashDocumento: generateMockHash("docHash3_initial"),
                 fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 730, // Hace 2 años
-                propietarioHash: keccak256(Buffer.from("CEDULA99999")), // Primer dueño
+                propietarioHash: generateMockHash("987654321"), // Propietario: cedula de "nuevo_usuario"
                 soatVigenteAlEvento: true,
                 tecnomecanicaVigenteAlEvento: true,
                 impuestosAlDiaAlEvento: true,
                 prendasAlDiaAlEvento: true,
                 multasPendientesAlEvento: false,
                 estadoRegistro: "ACTIVO",
-                responsableRegistroHash: keccak256(Buffer.from("ORG_TRANSITO_ID"))
+                responsableRegistroHash: generateMockHash("ORGTRANSITO001") // Hash del responsableId del Organismo
             }
         ],
-        currentPropietarioHash: keccak256(Buffer.from("CEDULA99999"))
+        currentPropietarioHash: generateMockHash("987654321") // Propietario actual para VIN456: cedula de "nuevo_usuario"
     }
 };
 
@@ -76,8 +78,18 @@ const registrarEventoVehicular = async (
     _marca, _modelo, _linea, _color
 ) => {
     console.log(`[MOCK ETHEREUM] Simulación de registro de evento: ${_tipoEvento} para VIN: ${_vin}`);
-    // Simula el almacenamiento del evento
-    if (!MOCK_VEHICLES_DATA[_vin]) {
+
+    // Asegurarse de que el vehículo exista para eventos que no sean INSCRIPCION_INICIAL
+    if (_tipoEvento !== "INSCRIPCION_INICIAL" && !MOCK_VEHICLES_DATA[_vin]) {
+        throw new Error(`[MOCK] No se puede registrar ${_tipoEvento} para VIN ${_vin}: el vehículo no existe en los mocks.`);
+    }
+
+    // Si es INSCRIPCION_INICIAL, crear el vehículo si no existe
+    if (_tipoEvento === "INSCRIPCION_INICIAL" && MOCK_VEHICLES_DATA[_vin]) {
+        throw new Error(`[MOCK] El VIN ${_vin} ya existe para INSCRIPCION_INICIAL.`);
+    }
+
+    if (_tipoEvento === "INSCRIPCION_INICIAL" && !MOCK_VEHICLES_DATA[_vin]) {
         MOCK_VEHICLES_DATA[_vin] = {
             vin: _vin,
             placa: _placa,
@@ -88,7 +100,11 @@ const registrarEventoVehicular = async (
             historial: [],
             currentPropietarioHash: ""
         };
+    } else if (_tipoEvento !== "INSCRIPCION_INICIAL") {
+        // Para traspasos y otros, actualizamos la placa si cambió
+        MOCK_VEHICLES_DATA[_vin].placa = _placa;
     }
+
 
     const newEvent = {
         idEvento: MOCK_VEHICLES_DATA[_vin].historial.length + 1,
@@ -114,9 +130,18 @@ const registrarEventoVehicular = async (
 
 const obtenerInfoVehiculoYHistorial = async (_identificador) => {
     console.log(`[MOCK ETHEREUM] Simulación de obtención de info para: ${_identificador}`);
-    const vehicle = MOCK_VEHICLES_DATA[_identificador];
+    let vehicle = MOCK_VEHICLES_DATA[_identificador];
     if (!vehicle) {
-        // Simula el error si el vehículo no existe
+        // Intenta buscar por placa si no se encuentra por VIN
+        for (const vinKey in MOCK_VEHICLES_DATA) {
+            if (MOCK_VEHICLES_DATA.hasOwnProperty(vinKey) && MOCK_VEHICLES_DATA[vinKey].placa === _identificador) {
+                vehicle = MOCK_VEHICLES_DATA[vinKey];
+                break;
+            }
+        }
+    }
+
+    if (!vehicle) {
         throw new Error("Vehículo no encontrado en el mock de Ethereum.");
     }
     // Deep copy para evitar mutaciones externas
@@ -125,19 +150,28 @@ const obtenerInfoVehiculoYHistorial = async (_identificador) => {
 
 const obtenerPropietarioActual = async (_identificador) => {
     console.log(`[MOCK ETHEREUM] Simulación de obtención de propietario actual para: ${_identificador}`);
-    const vehicle = MOCK_VEHICLES_DATA[_identificador];
+    let vehicle = MOCK_VEHICLES_DATA[_identificador];
+    if (!vehicle) {
+        // Intenta buscar por placa si no se encuentra por VIN
+        for (const vinKey in MOCK_VEHICLES_DATA) {
+            if (MOCK_VEHICLES_DATA.hasOwnProperty(vinKey) && MOCK_VEHICLES_DATA[vinKey].placa === _identificador) {
+                vehicle = MOCK_VEHICLES_DATA[vinKey];
+                break;
+            }
+        }
+    }
+
     if (!vehicle) {
         throw new Error("Vehículo no encontrado en el mock de Ethereum.");
     }
     return vehicle.currentPropietarioHash;
 };
 
-// Funciones dummy para simular el objeto contrato
-const dummyContract = {
-    registrarEventoVehicular: registrarEventoVehicular,
-    obtenerInfoVehiculoYHistorial: obtenerInfoVehiculoYHistorial,
-    obtenerPropietarioActual: obtenerPropietarioActual
-    // Si tu contrato tiene más funciones, agrégalas aquí
-};
+const getMockVehiclesData = () => MOCK_VEHICLES_DATA;
 
-module.exports = dummyContract; // Exporta el objeto dummy
+module.exports = {
+    registrarEventoVehicular,
+    obtenerInfoVehiculoYHistorial,
+    obtenerPropietarioActual,
+    getMockVehiclesData
+};

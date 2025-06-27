@@ -1,143 +1,230 @@
-// backend/src/services/ethereumService.mock.js
-const { keccak256 } = require('ethers/lib/utils'); // Necesitarás ethers para generar hashes
 
-// Datos de simulación - Puedes hacerlos más complejos si lo necesitas
-const MOCK_VEHICLES_DATA = {
+// Este es un mock simulado del SDK de Hyperledger Fabric.
+// En un entorno real, estas funciones interactuarían con una red Fabric.
+
+const path = require('path');
+const fs = require('fs');
+// const { Wallets, Gateway } = require('fabric-network'); // No se usan directamente en el mock, pero pueden estar por contexto
+
+// --- Mock de datos del "ledger" de Fabric ---
+const FABRIC_MOCK_LEDGER_DATA = {
+    // VIN123 actualmente propiedad de "usuario1" (cedula: "123456789")
     "VIN123": {
         vin: "VIN123",
-        placa: "ABC-123",
-        marca: "Toyota",
-        modelo: "Corolla",
-        linea: "Sedan",
-        color: "Blanco",
-        historial: [
-            {
-                idEvento: 1,
-                tipoEvento: "INSCRIPCION_INICIAL",
-                hashDocumento: keccak256(Buffer.from("docHash1")),
-                fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 365, // Hace 1 año
-                propietarioHash: keccak256(Buffer.from("CEDULA12345")), // Primer dueño
-                soatVigenteAlEvento: true,
-                tecnomecanicaVigenteAlEvento: true,
-                impuestosAlDiaAlEvento: true,
-                prendasAlDiaAlEvento: false,
-                multasPendientesAlEvento: false,
-                estadoRegistro: "ACTIVO",
-                responsableRegistroHash: keccak256(Buffer.from("ORG_TRANSITO_ID"))
-            },
-            {
-                idEvento: 2,
-                tipoEvento: "TRASPASO",
-                hashDocumento: keccak256(Buffer.from("docHash2")),
-                fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 180, // Hace 6 meses
-                propietarioHash: keccak256(Buffer.from("CEDULA67890")), // Nuevo dueño
-                soatVigenteAlEvento: true,
-                tecnomecanicaVigenteAlEvento: true,
-                impuestosAlDiaAlEvento: true,
-                prendasAlDiaAlEvento: false,
-                multasPendientesAlEvento: false,
-                estadoRegistro: "ACTIVO",
-                responsableRegistroHash: keccak256(Buffer.from("ORG_TRANSITO_ID"))
-            }
-        ],
-        currentPropietarioHash: keccak256(Buffer.from("CEDULA67890")) // Propietario actual
+        propietarioCedula: "123456789", // Coincide con usuario1
+        documentosPrivados: {
+            tituloPropiedadHash: "hash_titulo_privado_vin123",
+            contratoCompraVentaHash: "hash_contrato_privado_vin123"
+        }
     },
+    // VIN456 actualmente propiedad de "nuevo_usuario" (cedula: "987654321")
     "VIN456": {
         vin: "VIN456",
-        placa: "XYZ-789",
-        marca: "Honda",
-        modelo: "CRV",
-        linea: "SUV",
-        color: "Gris",
-        historial: [
-            {
-                idEvento: 1,
-                tipoEvento: "INSCRIPCION_INICIAL",
-                hashDocumento: keccak256(Buffer.from("docHash3")),
-                fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 730, // Hace 2 años
-                propietarioHash: keccak256(Buffer.from("CEDULA99999")), // Primer dueño
-                soatVigenteAlEvento: true,
-                tecnomecanicaVigenteAlEvento: true,
-                impuestosAlDiaAlEvento: true,
-                prendasAlDiaAlEvento: true,
-                multasPendientesAlEvento: false,
-                estadoRegistro: "ACTIVO",
-                responsableRegistroHash: keccak256(Buffer.from("ORG_TRANSITO_ID"))
+        propietarioCedula: "987654321", // Coincide con nuevo_usuario
+        documentosPrivados: {
+            tituloPropiedadHash: "hash_titulo_privado_vin456",
+            contratoCompraVentaHash: "hash_contrato_privado_vin456"
+        }
+    }
+};
+
+// --- Mock de credenciales y conexión ---
+const ccpPath = path.resolve(__dirname, '..', '..', 'fabric-network', 'connection-org1.json');
+const walletPath = path.resolve(__dirname, '..', '..', 'fabric-network', 'wallet');
+
+// Objeto que simula el Gateway y su método 'connect'
+const mockGatewayInstance = { // Renombrado a mockGatewayInstance para mayor claridad
+    // Este método 'getNetwork' simula el resultado de Gateway.connect().getNetwork()
+    getNetwork: async (channelName) => {
+        console.log(`[MOCK FABRIC] Simulating getNetwork for channel: ${channelName}`);
+        return {
+            // Este método 'getContract' simula el resultado de Network.getContract()
+            getContract: async (chaincodeName) => {
+                console.log(`[MOCK FABRIC] Simulating getContract for chaincode: ${chaincodeName}`);
+                return {
+                    // Simula la función 'submitTransaction' del chaincode
+                    submitTransaction: async (functionName, ...args) => {
+                        console.log(`[MOCK FABRIC] Simulating submitTransaction: ${functionName} with args: ${args.join(', ')}`);
+                        switch (functionName) {
+                            case 'RegistrarPropietario': 
+                                const vin = args[0];
+                                const cedulaPropietario = args[1];
+                                const docHashPrivado = args[2] || "mock_private_doc_hash";
+
+                                if (!vin || !cedulaPropietario) {
+                                    throw new Error('VIN y cédula de propietario son requeridos para RegistrarPropietario.');
+                                }
+
+                                FABRIC_MOCK_LEDGER_DATA[vin] = {
+                                    vin: vin,
+                                    propietarioCedula: cedulaPropietario,
+                                    documentosPrivados: {
+                                        tituloPropiedadHash: docHashPrivado,
+                                        contratoCompraVentaHash: `contrato_${vin}_${cedulaPropietario}`
+                                    }
+                                };
+                                console.log(`[MOCK FABRIC] Propietario para VIN ${vin} registrado como ${cedulaPropietario}.`);
+                                return Buffer.from(JSON.stringify({ success: true, message: `Propietario ${cedulaPropietario} registrado para VIN ${vin}.` }));
+
+                            case 'ActualizarPropietario':
+                                const updateVin = args[0];
+                                const newCedula = args[1];
+                                const updateDocHashPrivado = args[2] || "mock_private_doc_hash_update";
+
+                                if (!updateVin || !newCedula) {
+                                    throw new Error('VIN y nueva cédula son requeridos para ActualizarPropietario.');
+                                }
+                                if (!FABRIC_MOCK_LEDGER_DATA[updateVin]) {
+                                    throw new Error(`[MOCK FABRIC] Vehículo con VIN ${updateVin} no encontrado en el ledger privado.`);
+                                }
+
+                                FABRIC_MOCK_LEDGER_DATA[updateVin].propietarioCedula = newCedula;
+                                FABRIC_MOCK_LEDGER_DATA[updateVin].documentosPrivados.contratoCompraVentaHash = `contrato_traspaso_${updateVin}_${newCedula}`;
+                                console.log(`[MOCK FABRIC] Propietario para VIN ${updateVin} actualizado a ${newCedula}.`);
+                                return Buffer.from(JSON.stringify({ success: true, message: `Propietario ${newCedula} actualizado para VIN ${updateVin}.` }));
+
+                            default:
+                                throw new Error(`[MOCK FABRIC] Función de chaincode no simulada: ${functionName}`);
+                        }
+                    },
+                    // Simula la función 'evaluateTransaction' del chaincode (solo lectura)
+                    evaluateTransaction: async (functionName, ...args) => {
+                        console.log(`[MOCK FABRIC] Simulating evaluateTransaction: ${functionName} with args: ${args.join(', ')}`);
+                        switch (functionName) {
+                            case 'ConsultarPropietario': 
+                                const vinConsulta = args[0];
+                                if (!vinConsulta) {
+                                    throw new Error('VIN es requerido para ConsultarPropietario.');
+                                }
+                                const vehicleData = FABRIC_MOCK_LEDGER_DATA[vinConsulta];
+                                if (!vehicleData) {
+                                    console.warn(`[MOCK FABRIC] VIN ${vinConsulta} no encontrado en datos privados.`);
+                                    return Buffer.from(JSON.stringify({ propietarioCedula: null })); 
+                                }
+                                return Buffer.from(JSON.stringify(vehicleData));
+                            
+                            default:
+                                throw new Error(`[MOCK FABRIC] Función de chaincode de consulta no simulada: ${functionName}`);
+                        }
+                    }
+                };
             }
-        ],
-        currentPropietarioHash: keccak256(Buffer.from("CEDULA99999"))
-    }
-};
-
-const registrarEventoVehicular = async (
-    _vin, _placa, _hashDocumento, _fechaEvento, _propietarioHash,
-    _soatVigente, _tecnomecanicaVigente, _impuestosAlDia, _prendasAlDia, _multasPendientes,
-    _estadoRegistro, _responsableRegistroHash, _tipoEvento,
-    _marca, _modelo, _linea, _color
-) => {
-    console.log(`[MOCK ETHEREUM] Simulación de registro de evento: ${_tipoEvento} para VIN: ${_vin}`);
-    // Simula el almacenamiento del evento
-    if (!MOCK_VEHICLES_DATA[_vin]) {
-        MOCK_VEHICLES_DATA[_vin] = {
-            vin: _vin,
-            placa: _placa,
-            marca: _marca,
-            modelo: _modelo,
-            linea: _linea,
-            color: _color,
-            historial: [],
-            currentPropietarioHash: ""
         };
+    },
+    // Este método 'disconnect' simula el Gateway.disconnect()
+    disconnect: () => {
+        console.log('[MOCK FABRIC] Simulating gateway disconnect...');
     }
-
-    const newEvent = {
-        idEvento: MOCK_VEHICLES_DATA[_vin].historial.length + 1,
-        tipoEvento: _tipoEvento,
-        hashDocumento: _hashDocumento,
-        fechaEvento: _fechaEvento,
-        propietarioHash: _propietarioHash,
-        soatVigenteAlEvento: _soatVigente,
-        tecnomecanicaVigenteAlEvento: _tecnomecanicaVigente,
-        impuestosAlDiaAlEvento: _impuestosAlDia,
-        prendasAlDiaAlEvento: _prendasAlDia,
-        multasPendientesAlEvento: _multasPendientes,
-        estadoRegistro: _estadoRegistro,
-        responsableRegistroHash: _responsableRegistroHash
-    };
-    MOCK_VEHICLES_DATA[_vin].historial.push(newEvent);
-    MOCK_VEHICLES_DATA[_vin].currentPropietarioHash = _propietarioHash; // Actualiza el propietario actual
-
-    // Simula un hash de transacción
-    const mockTxHash = `0xmock_ethereum_tx_${Date.now()}`;
-    return mockTxHash;
 };
 
-const obtenerInfoVehiculoYHistorial = async (_identificador) => {
-    console.log(`[MOCK ETHEREUM] Simulación de obtención de info para: ${_identificador}`);
-    const vehicle = MOCK_VEHICLES_DATA[_identificador];
-    if (!vehicle) {
-        // Simula el error si el vehículo no existe
-        throw new Error("Vehículo no encontrado en el mock de Ethereum.");
+/**
+ * Conecta al mock de la red Fabric.
+ * @returns {Promise<object>} Un objeto de Gateway simulado con getNetwork y disconnect.
+ */
+const connectToFabric = async () => {
+    // **CORRECCIÓN AQUÍ:** Ahora devolvemos el mockGatewayInstance que simula el resultado de Gateway.connect()
+    console.log('[MOCK FABRIC] Simulating connectToFabric returning mock gateway instance...');
+    return mockGatewayInstance; // Retornamos el objeto que tiene .getNetwork() y .disconnect()
+};
+
+/**
+ * Envía una transacción de registro de propietario al mock de Fabric.
+ * @param {string} vin El VIN del vehículo.
+ * @param {string} cedulaPropietario La cédula del propietario.
+ * @returns {Promise<string>} El ID de la transacción.
+ */
+const registrarPropietarioPrivado = async (vin, cedulaPropietario) => {
+    let gateway; // Esta variable ahora contendrá 'mockGatewayInstance'
+    try {
+        gateway = await connectToFabric(); // gateway ahora es mockGatewayInstance
+        const network = await gateway.getNetwork('mychannel'); // Esto ahora funcionará
+        const contract = await network.getContract('vehiclenet'); 
+
+        const resultBuffer = await contract.submitTransaction('RegistrarPropietario', vin, cedulaPropietario);
+        const result = JSON.parse(resultBuffer.toString());
+        
+        if (result.success) {
+            console.log(`[MOCK FABRIC SERVICE] Transacción 'RegistrarPropietario' exitosa para VIN ${vin} y cédula ${cedulaPropietario}.`);
+            return `mock_fabric_tx_${Date.now()}`;
+        } else {
+            throw new Error(`Error en el mock de Fabric al registrar propietario: ${result.message}`);
+        }
+    } catch (error) {
+        console.error(`[MOCK FABRIC SERVICE] Error al registrar propietario privado: ${error}`);
+        throw error;
+    } finally {
+        if (gateway && gateway.disconnect) { // Asegurarse de que disconnect exista
+            gateway.disconnect();
+        }
     }
-    // Deep copy para evitar mutaciones externas
-    return JSON.parse(JSON.stringify(vehicle));
 };
 
-const obtenerPropietarioActual = async (_identificador) => {
-    console.log(`[MOCK ETHEREUM] Simulación de obtención de propietario actual para: ${_identificador}`);
-    const vehicle = MOCK_VEHICLES_DATA[_identificador];
-    if (!vehicle) {
-        throw new Error("Vehículo no encontrado en el mock de Ethereum.");
+/**
+ * Envía una transacción de actualización de propietario (traspaso) al mock de Fabric.
+ * @param {string} vin El VIN del vehículo.
+ * @param {string} newOwnerCedula La cédula del nuevo propietario.
+ * @returns {Promise<string>} El ID de la transacción.
+ */
+const actualizarPropietarioPrivado = async (vin, newOwnerCedula) => {
+    let gateway;
+    try {
+        gateway = await connectToFabric();
+        const network = await gateway.getNetwork('mychannel');
+        const contract = await network.getContract('vehiclenet');
+
+        const resultBuffer = await contract.submitTransaction('ActualizarPropietario', vin, newOwnerCedula);
+        const result = JSON.parse(resultBuffer.toString());
+
+        if (result.success) {
+            console.log(`[MOCK FABRIC SERVICE] Transacción 'ActualizarPropietario' exitosa para VIN ${vin} y nueva cédula ${newOwnerCedula}.`);
+            return `mock_fabric_tx_${Date.now()}`;
+        } else {
+            throw new Error(`Error en el mock de Fabric al actualizar propietario: ${result.message}`);
+        }
+    } catch (error) {
+        console.error(`[MOCK FABRIC SERVICE] Error al actualizar propietario privado: ${error}`);
+        throw error;
+    } finally {
+        if (gateway && gateway.disconnect) {
+            gateway.disconnect();
+        }
     }
-    return vehicle.currentPropietarioHash;
 };
 
-// Funciones dummy para simular el objeto contrato
-const dummyContract = {
-    registrarEventoVehicular: registrarEventoVehicular,
-    obtenerInfoVehiculoYHistorial: obtenerInfoVehiculoYHistorial,
-    obtenerPropietarioActual: obtenerPropietarioActual
-    // Si tu contrato tiene más funciones, agrégalas aquí
+/**
+ * Consulta el propietario privado de un vehículo en el mock de Fabric.
+ * @param {string} vin El VIN del vehículo a consultar.
+ * @returns {Promise<string|null>} La cédula del propietario o null si no se encuentra.
+ */
+const obtenerPropietarioPrivado = async (vin) => {
+    let gateway;
+    try {
+        gateway = await connectToFabric();
+        const network = await gateway.getNetwork('mychannel');
+        const contract = await network.getContract('vehiclenet');
+
+        const resultBuffer = await contract.evaluateTransaction('ConsultarPropietario', vin);
+        const result = JSON.parse(resultBuffer.toString());
+        
+        if (result && result.propietarioCedula) {
+            console.log(`[MOCK FABRIC SERVICE] Propietario privado encontrado para VIN ${vin}: ${result.propietarioCedula}`);
+            return result.propietarioCedula;
+        } else {
+            console.log(`[MOCK FABRIC SERVICE] No se encontró propietario privado para VIN ${vin}.`);
+            return null;
+        }
+    } catch (error) {
+        console.error(`[MOCK FABRIC SERVICE] Error al obtener propietario privado: ${error}`);
+        return null; 
+    } finally {
+        if (gateway && gateway.disconnect) {
+            gateway.disconnect();
+        }
+    }
 };
 
-module.exports = dummyContract; // Exporta el objeto dummy
+module.exports = {
+    registrarPropietarioPrivado,
+    actualizarPropietarioPrivado,
+    obtenerPropietarioPrivado,
+};
