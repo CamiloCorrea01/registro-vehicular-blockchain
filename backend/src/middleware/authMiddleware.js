@@ -7,17 +7,18 @@ const protect = async (req, res, next) => {
 
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
         try {
-            // Obtener token del header
             token = req.headers.authorization.split(' ')[1];
 
             // Verificar token y obtener el payload
+            // Ahora, verifyToken lanzará un error si el token es inválido/expirado
             const decoded = verifyToken(token);
+            
 
             if (!decoded) {
                 return res.status(401).json({ message: 'No autorizado, token fallido o expirado.' });
             }
 
-            // Adjuntar el usuario al objeto de solicitud (sin la contraseña)
+            
             req.user = await User.findById(decoded.id).select('-password');
             if (!req.user) {
                 return res.status(401).json({ message: 'No autorizado, usuario no encontrado.' });
@@ -25,14 +26,14 @@ const protect = async (req, res, next) => {
 
             next(); // Continuar a la siguiente función middleware/ruta
 
-        } catch (error) {
-            console.error(error);
-            res.status(401).json({ message: 'No autorizado, token fallido.' });
+        } catch (error) { 
+            console.error('Error en autenticación:', error.message); 
+            
+            return res.status(401).json({ message: 'No autorizado, token fallido o expirado.' });
+            
         }
-    }
-
-    if (!token) {
-        res.status(401).json({ message: 'No autorizado, no hay token.' });
+    } else { 
+        return res.status(401).json({ message: 'No autorizado, no hay token.' });
     }
 };
 

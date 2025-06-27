@@ -1,6 +1,5 @@
-// backend/src/config/blockchain.js
 require('dotenv').config();
-const { ethers } = require('ethers'); // ethers no tiene dependencias nativas tan problemáticas
+const { ethers } = require('ethers'); 
 const path = require('path'); 
 const fs = require('fs');
 
@@ -16,7 +15,7 @@ if (!USE_MOCKS) {
         // Solo intenta cargar fabric-network si NO estamos en modo mock
         ({ Gateway, Wallets } = require('fabric-network'));
     } catch (error) {
-        console.error("❌ Error: fabric-network no pudo ser cargado. Asegúrate de tenerlo instalado y un entorno compatible para la conexión real.");
+        console.error("Error: fabric-network no pudo ser cargado. Asegúrate de tenerlo instalado y un entorno compatible para la conexión real.");
         console.error("Si no puedes levantar Fabric localmente, asegúrate de que USE_BLOCKCHAIN_MOCKS=true en tu .env");
         throw error; // Esto seguirá fallando si el require falla y USE_MOCKS es false
     }
@@ -37,7 +36,7 @@ const fabricServiceMock = require('../services/fabricService.mock');
 
 const connectEthereum = async () => {
     if (USE_MOCKS) {
-        console.log('🚧 Usando MOCKS para conexión a Ethereum. El contrato no se instanciará realmente.');
+        console.log('Usando MOCKS para conexión a Ethereum. El contrato no se instanciará realmente.');
         return null;
     }
 
@@ -45,17 +44,17 @@ const connectEthereum = async () => {
         ethereumProvider = new ethers.providers.JsonRpcProvider(process.env.ETHEREUM_NODE_URL);
         ethereumSigner = new ethers.Wallet(process.env.ETHEREUM_PRIVATE_KEY, ethereumProvider);
         publicVehicleContractReal = new ethers.Contract(ethereumContractAddress, ethereumContractABI, ethereumSigner);
-        console.log('✅ Conexión a Ethereum establecida y contrato instanciado.');
+        console.log('Conexión a Ethereum establecida y contrato instanciado.');
         return publicVehicleContractReal;
     } catch (error) {
-        console.error('❌ Error al conectar con Ethereum:', error);
+        console.error('Error al conectar con Ethereum:', error);
         throw error;
     }
 };
 
 const connectFabric = async () => {
     if (USE_MOCKS) {
-        console.log('🚧 Usando MOCKS para conexión a Hyperledger Fabric. El chaincode no se instanciará realmente.');
+        console.log('Usando MOCKS para conexión a Hyperledger Fabric. El chaincode no se instanciará realmente.');
         return null;
     }
 
@@ -69,7 +68,7 @@ const connectFabric = async () => {
         const ccp = JSON.parse(fs.readFileSync(ccpPath, 'utf8'));
 
         const walletPath = path.join(__dirname, '../../', process.env.FABRIC_WALLET_PATH);
-        const wallet = await Wallets.newFileSystemWallet(walletPath); // <-- AHORA Wallets ESTÁ DEFINIDO AQUÍ
+        const wallet = await Wallets.newFileSystemWallet(walletPath); 
 
         const identity = await wallet.get(process.env.FABRIC_USER_ID);
         if (!identity) {
@@ -77,7 +76,7 @@ const connectFabric = async () => {
             throw new Error('Fabric user identity not found in wallet');
         }
 
-        fabricGatewayReal = new Gateway(); // <-- AHORA Gateway ESTÁ DEFINIDO AQUÍ
+        fabricGatewayReal = new Gateway(); 
         await fabricGatewayReal.connect(ccp, {
             wallet,
             identity: process.env.FABRIC_USER_ID,
@@ -87,10 +86,10 @@ const connectFabric = async () => {
         fabricNetworkReal = await fabricGatewayReal.getNetwork(process.env.FABRIC_CHANNEL_NAME);
         propietarioPrivateChaincodeReal = fabricNetworkReal.getContract(process.env.FABRIC_CHAINCODE_NAME);
 
-        console.log('✅ Conexión a Hyperledger Fabric establecida y chaincode instanciado.');
+        console.log('Conexión a Hyperledger Fabric establecida y chaincode instanciado.');
         return propietarioPrivateChaincodeReal;
     } catch (error) {
-        console.error('❌ Error al conectar con Hyperledger Fabric:', error);
+        console.error('Error al conectar con Hyperledger Fabric:', error);
         throw error;
     }
 };
@@ -115,18 +114,14 @@ module.exports = {
     USE_MOCKS
 };
 
-// Carga el ABI y la dirección del contrato Ethereum (puede estar aquí abajo o arriba, da igual)
-// Asegúrate de que esta sección se ejecute siempre, ya que el archivo JSON no es una dependencia nativa
 let ethereumContractAddress;
 let ethereumContractABI;
 try {
     const publicContractJsonPath = path.resolve(__dirname, '../../contracts/RegistroVehicularPublico.json');
     const publicContractJson = JSON.parse(fs.readFileSync(publicContractJsonPath, 'utf8'));
-    ethereumContractAddress = process.env.ETHEREUM_CONTRACT_ADDRESS || publicContractJson.address; // Fallback a JSON si no está en .env
+    ethereumContractAddress = process.env.ETHEREUM_CONTRACT_ADDRESS || publicContractJson.address; 
     ethereumContractABI = publicContractJson.abi;
 } catch (error) {
-    console.error("❌ Error al cargar el JSON del contrato de Ethereum:", error.message);
-    // Es posible que quieras que esto sea un error crítico si la aplicación no puede funcionar sin el ABI
-    // Por ahora, solo lo logeamos si estamos en modo mock, sino, lanzamos error si la app intenta conectarse
+    console.error("Error al cargar el JSON del contrato de Ethereum:", error.message);
     if (!USE_MOCKS) throw error;
 }
