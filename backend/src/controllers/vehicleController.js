@@ -1,4 +1,3 @@
-
 // Importa la configuración de blockchain para saber si usar mocks
 const { USE_MOCKS } = require('../config/blockchain'); 
 
@@ -16,9 +15,9 @@ const { generateKeccak256Hash } = require('../utils/hashUtils');
 const TransferRequest = require('../models/TransferRequest');
 const User = require('../models/User'); // Para verificar existencia del comprador
 
-// @desc     Consulta pública del historial de un vehículo
-// @route    GET /api/vehicles/:identifier/history
-// @access   Public
+// @desc    Consulta pública del historial de un vehículo
+// @route   GET /api/vehicles/:identifier/history
+// @access  Public
 const getVehicleHistory = async (req, res) => {
     try {
         const { identifier } = req.params; // Puede ser VIN o Placa
@@ -40,9 +39,9 @@ const getVehicleHistory = async (req, res) => {
     }
 };
 
-// @desc     Registra la inscripción inicial de un vehículo
-// @route    POST /api/vehicles/initial-registration
-// @access   Private (Organismo de Tránsito)
+// @desc    Registra la inscripción inicial de un vehículo
+// @route   POST /api/vehicles/initial-registration
+// @access  Private (Organismo de Tránsito)
 const registerInitialVehicle = async (req, res) => {
     // req.user viene del middleware 'protect'
     if (req.user.role !== 'organismo_transito') {
@@ -91,9 +90,9 @@ const registerInitialVehicle = async (req, res) => {
     }
 };
 
-// @desc     Inicia una solicitud de traspaso por parte de un usuario (vendedor)
-// @route    POST /api/vehicles/transfer-request
-// @access   Private (Usuario con vehículo)
+// @desc    Inicia una solicitud de traspaso por parte de un usuario (vendedor)
+// @route   POST /api/vehicles/transfer-request
+// @access  Private (Usuario con vehículo)
 const initiateTransferRequest = async (req, res) => {
     // req.user viene del middleware 'protect'
     if (req.user.role !== 'usuario') {
@@ -159,31 +158,46 @@ const initiateTransferRequest = async (req, res) => {
     }
 };
 
-// @desc     Aprueba y registra un traspaso en las blockchains
-// @route    POST /api/vehicles/complete-transfer
-// @access   Private (Organismo de Tránsito)
+// @desc    Aprueba y registra un traspaso en las blockchains
+// @route   POST /api/vehicles/complete-transfer
+// @access  Private (Organismo de Tránsito)
 const completeTransfer = async (req, res) => {
     // req.user viene del middleware 'protect'
     if (req.user.role !== 'organismo_transito') {
         return res.status(403).json({ message: 'Acceso denegado. Solo Organismo de Tránsito puede completar traspasos.' });
     }
 
+    // Extraer y validar requestId primero
+    const { requestId } = req.body;
+    if (!requestId) {
+        return res.status(400).json({ message: 'requestId es obligatorio.' });
+    }
+
+    let transferRequest;
+    try {
+        transferRequest = await TransferRequest.findById(requestId);
+    } catch (dbError) {
+        console.error('Error al buscar la solicitud de traspaso por ID:', dbError.message);
+        return res.status(500).json({ message: 'Error del servidor al procesar la solicitud de traspaso.' });
+    }
+
+    if (!transferRequest || transferRequest.status !== 'PENDING_ORG_TRANSITO_APPROVAL') {
+        return res.status(404).json({
+            message: 'Solicitud de traspaso no encontrada o no está pendiente de aprobación.'
+        });
+    }
+
+    // Solo después de validar requestId, extraemos y validamos los demás campos
     const {
-        requestId, // ID de la solicitud de traspaso de MongoDB
         vin, placa, newOwnerCedula, documentHash, fechaEvento, // Datos para la blockchain pública
         soatVigente, tecnomecanicaVigente, impuestosAlDia, prendasAlDia, multasPendientes // Estados legales
     } = req.body;
 
-    if (!requestId || !vin || !placa || !newOwnerCedula || !documentHash || !fechaEvento) {
+    if (!vin || !placa || !newOwnerCedula || !documentHash || !fechaEvento) {
         return res.status(400).json({ message: 'Faltan campos obligatorios para completar el traspaso.' });
     }
 
     try {
-        // Opcional: Recuperar la solicitud de la DB para validar detalles adicionales
-        const transferRequest = await TransferRequest.findById(requestId);
-        if (!transferRequest || transferRequest.status !== 'PENDING_ORG_TRANSITO_APPROVAL') {
-            return res.status(404).json({ message: 'Solicitud de traspaso no encontrada o no está pendiente de aprobación.' });
-        }
         // Puedes añadir más validaciones aquí si los datos del req.body deben coincidir con la solicitud
 
         const nuevoPropietarioHash = generateKeccak256Hash(newOwnerCedula);
@@ -223,11 +237,11 @@ const completeTransfer = async (req, res) => {
     }
 };
 
-// @desc     Obtiene los vehículos que un usuario autenticado posee actualmente
-// @route    GET /api/users/me/vehicles
-// @access   Private (Usuario con rol 'usuario')
+// @desc    Obtiene los vehículos que un usuario autenticado posee actualmente
+// @route   GET /api/users/me/vehicles
+// @access  Private (Usuario con rol 'usuario')
 const getMyVehicles = async (req, res) => {
-  
+    
     if (req.user.role !== 'usuario') {
         return res.status(403).json({ message: 'Acceso denegado. Solo usuarios pueden ver sus vehículos.' });
     }
@@ -269,9 +283,9 @@ const getMyVehicles = async (req, res) => {
     }
 };
 
-// @desc     Obtiene las solicitudes de traspaso pendientes para el Organismo de Tránsito
-// @route    GET /api/organismo-transito/pending-transfers
-// @access   Private (Organismo de Tránsito)
+// @desc    Obtiene las solicitudes de traspaso pendientes para el Organismo de Tránsito
+// @route   GET /api/organismo-transito/pending-transfers
+// @access  Private (Organismo de Tránsito)
 const getPendingTransferRequests = async (req, res) => {
     if (req.user.role !== 'organismo_transito') {
         return res.status(403).json({ message: 'Acceso denegado. Solo Organismo de Tránsito puede ver solicitudes pendientes.' });

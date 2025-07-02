@@ -7,6 +7,10 @@ const swaggerUi = require('swagger-ui-express');
 const YAML = require('yamljs');
 // const { protect } = require('./middleware/authMiddleware');
 
+// Temporal: console.log para verificar el JWT_SECRET
+console.log('App.js está viendo JWT_SECRET como:', process.env.JWT_SECRET);
+
+
 const app = express();
 
 // Middlewares

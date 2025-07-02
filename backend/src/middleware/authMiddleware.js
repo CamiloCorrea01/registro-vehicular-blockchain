@@ -1,60 +1,73 @@
 const { verifyToken } = require('../config/auth');
 const User = require('../models/User');
 
-// Middleware para proteger rutas (verificar token)
+/**
+ * Middleware que exige un JWT válido.
+ * Acepta el parámetro de id como  id, _id  o  userId  para ser tolerante a
+ * distintos formatos al firmar el token.
+ */
 const protect = async (req, res, next) => {
-    let token;
+  // ── 1)  Extraer el token ────────────────────────────────────────────────────
+  if (
+    !req.headers.authorization ||
+    !req.headers.authorization.startsWith('Bearer ')
+  ) {
+    return res.status(401).json({ message: 'No autorizado, no hay token.' });
+  }
+  const token = req.headers.authorization.split(' ')[1];
 
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-        try {
-            token = req.headers.authorization.split(' ')[1];
+  try {
 
-            // Verificar token y obtener el payload
-            // Ahora, verifyToken lanzará un error si el token es inválido/expirado
-            const decoded = verifyToken(token);
-            
+    // Temporal: Añade este console.log para verificar el JWT_SECRET en el middleware
+        console.log('AuthMiddleware está usando JWT_SECRET como:', process.env.JWT_SECRET);
 
-            if (!decoded) {
-                return res.status(401).json({ message: 'No autorizado, token fallido o expirado.' });
-            }
+    // ── 2)  Verificar y decodificar ───────────────────────────────────────────
+    const decoded = verifyToken(token); // ← lanza si expira o es inválido
 
-            
-            req.user = await User.findById(decoded.id).select('-password');
-            if (!req.user) {
-                return res.status(401).json({ message: 'No autorizado, usuario no encontrado.' });
-            }
-
-            next(); // Continuar a la siguiente función middleware/ruta
-
-        } catch (error) { 
-            console.error('Error en autenticación:', error.message); 
-            
-            return res.status(401).json({ message: 'No autorizado, token fallido o expirado.' });
-            
-        }
-    } else { 
-        return res.status(401).json({ message: 'No autorizado, no hay token.' });
+    // admite id | _id | userId
+    const userId = decoded.id || decoded._id || decoded.userId;
+    if (!userId) {
+      return res
+        .status(401)
+        .json({ message: 'Token sin identificador de usuario.' });
     }
+
+    // ── 3)  Buscar el usuario en la BD ───────────────────────────────────────
+    const user = await User.findById(userId).select('-password');
+    if (!user) {
+      return res
+        .status(401)
+        .json({ message: 'No autorizado, usuario no encontrado.' });
+    }
+
+    req.user = user; // ¡Ya autenticado!
+    next();
+  } catch (err) {
+    console.error('Error en autenticación:', err.message);
+    return res
+      .status(401)
+      .json({ message: 'No autorizado, token inválido o expirado.' });
+  }
 };
 
-// Middleware para autorizar roles
-const authorizeRole = (roles) => {
-    return (req, res, next) => {
-        if (!req.user) {
-            return res.status(401).json({ message: 'No autorizado, usuario no autenticado.' });
-        }
+/**
+ * Middleware generador para autorizar por rol.
+ * Uso:   router.get('/ruta', protect, authorizeRole(['admin','usuario']),  ...)
+ */
+const authorizeRole = (roles) => (req, res, next) => {
+  if (!req.user) {
+    return res
+      .status(401)
+      .json({ message: 'No autorizado, usuario no autenticado.' });
+  }
 
-        // Asegurar que 'roles' es un array
-        const allowedRoles = Array.isArray(roles) ? roles : [roles];
-
-        if (!allowedRoles.includes(req.user.role)) {
-            return res.status(403).json({ message: `Acceso denegado. Se requiere el rol: ${allowedRoles.join(' o ')}.` });
-        }
-        next();
-    };
+  const allowed = Array.isArray(roles) ? roles : [roles];
+  if (!allowed.includes(req.user.role)) {
+    return res.status(403).json({
+      message: `Acceso denegado. Se requiere el rol: ${allowed.join(' o ')}.`,
+    });
+  }
+  next();
 };
 
-module.exports = {
-    protect,
-    authorizeRole
-};
+module.exports = { protect, authorizeRole };
