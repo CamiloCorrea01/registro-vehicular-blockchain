@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import Header from '../../components/common/Header';
 import vehicleService from '../../services/vehicleService';
 import { Link } from 'react-router-dom';
+import { CarIcon, BikeIcon } from 'lucide-react';
+
+const getRandomTipo = () => (Math.random() > 0.5 ? 'Vehiculo' : 'Motocicleta');
 
 const UserDashboard = () => {
   const [myVehicles, setMyVehicles] = useState([]);
@@ -12,7 +15,8 @@ const UserDashboard = () => {
     const fetchMyVehicles = async () => {
       try {
         const data = await vehicleService.getMyVehicles();
-        setMyVehicles(data);
+        const enrichedVehicles = data.map((v) => ({ ...v, tipo: getRandomTipo() }));
+        setMyVehicles(enrichedVehicles);
       } catch (err) {
         console.error('Error fetching user vehicles:', err);
         setError(err.message || 'No se pudieron cargar tus vehículos.');
@@ -39,19 +43,30 @@ const UserDashboard = () => {
         {!loading && myVehicles.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {myVehicles.map((vehicle) => (
-              <div key={vehicle.VIN} className="bg-white p-6 rounded-lg shadow-md">
-                <h2 className="text-xl font-semibold text-gray-800 mb-2">{vehicle.Marca} {vehicle.Modelo}</h2>
-                <p><strong>Placa:</strong> {vehicle.Placa}</p>
-                <p><strong>VIN:</strong> {vehicle.VIN}</p>
-                <p><strong>Color:</strong> {vehicle.Color}</p>
-                <div className="mt-4">
-                  {/* Aquí puedes añadir lógica para deshabilitar si ya hay una solicitud de traspaso en curso */}
-                  <Link
-                    to={`/vehicles/transfer-request?vin=${vehicle.VIN}&placa=${vehicle.Placa}`}
-                    className="inline-block bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 text-sm"
-                  >
-                    Solicitar Traspaso
-                  </Link>
+              <div key={vehicle.vin} className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 relative">
+                <div className="absolute top-4 right-4 text-violet-600">
+                  {vehicle.tipo === 'Vehiculo' ? <CarIcon className="w-24 h-24" /> : <BikeIcon className="w-24 h-24" />}
+                </div>
+                <h2 className="text-2xl font-bold text-gray-800 mb-4">{vehicle.marca} {vehicle.modelo}</h2>
+                <div className="text-gray-700 space-y-2 text-base">
+                  <p><span className="font-semibold">Placa:</span> {vehicle.placa}</p>
+                  <p><span className="font-semibold">VIN:</span> {vehicle.vin}</p>
+                  <p><span className="font-semibold">Color:</span> {vehicle.color}</p>
+                  <p><span className="font-semibold">Clase:</span> {vehicle.tipo}</p>
+                </div>
+                <div className="mt-6">
+                  {vehicle.isTransferPending ? (
+                    <p className="text-blue-600 font-bold text-center py-2 px-4 rounded-lg bg-blue-50">
+                      En proceso de traspaso
+                    </p>
+                  ) : (
+                    <Link
+                      to={`/vehicles/transfer-request?vin=${vehicle.vin}&placa=${vehicle.placa}`}
+                      className="inline-block w-full bg-violet-600 text-white text-center px-4 py-2 rounded-lg hover:bg-violet-700 text-sm font-semibold"
+                    >
+                      Solicitar Traspaso
+                    </Link>
+                  )}
                 </div>
               </div>
             ))}
