@@ -9,9 +9,9 @@ const InitialRegistrationPage = () => {
     marca: '',
     modelo: '',
     color: '',
-    propietarioCedula: '', // Cédula para calcular propietarioHash
-    hashDocumento: '',     // O el backend lo genera
-    fechaEvento: new Date().getTime(), // Timestamp actual
+    propietarioCedula: '', 
+    hashDocumento: '',     
+    fechaEvento: new Date().getTime(), 
     soatVigente: true,
     tecnomecanicaVigente: true,
     impuestosAlDia: true,
@@ -37,7 +37,7 @@ const InitialRegistrationPage = () => {
     setError('');
     setSuccess('');
 
-    // Validación básica
+    
     if (!formData.VIN || !formData.placa || !formData.propietarioCedula) {
       setError('VIN, Placa y Cédula del Propietario son obligatorios.');
       setLoading(false);
@@ -45,8 +45,7 @@ const InitialRegistrationPage = () => {
     }
 
     try {
-      // Envía solo los campos necesarios para el registro inicial al backend.
-      // El backend calculará los hashes y manejará la interacción con las blockchains.
+      
       const payload = {
         VIN: formData.VIN,
         placa: formData.placa,
@@ -65,7 +64,6 @@ const InitialRegistrationPage = () => {
 
       const response = await vehicleService.initialRegistration(payload);
       setSuccess(response.message || 'Vehículo registrado exitosamente.');
-      // Opcional: limpiar formulario después de éxito
       setFormData({
         VIN: '',
         placa: '',
@@ -102,7 +100,6 @@ const InitialRegistrationPage = () => {
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Campos de Identificación del Vehículo */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="VIN" className="block text-sm font-medium text-gray-700">VIN</label>
@@ -130,7 +127,6 @@ const InitialRegistrationPage = () => {
               </div>
             </div>
 
-            {/* Campos de Marca, Modelo, Color */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label htmlFor="marca" className="block text-sm font-medium text-gray-700">Marca</label>
@@ -167,7 +163,6 @@ const InitialRegistrationPage = () => {
               </div>
             </div>
 
-            {/* Cédula del Propietario y Hash del Documento */}
             <div>
               <label htmlFor="propietarioCedula" className="block text-sm font-medium text-gray-700">Cédula del Propietario Actual</label>
               <input
@@ -192,8 +187,7 @@ const InitialRegistrationPage = () => {
                 className="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
-
-            {/* Checkboxes de Estados Legales */}
+            
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex items-center">
                 <input

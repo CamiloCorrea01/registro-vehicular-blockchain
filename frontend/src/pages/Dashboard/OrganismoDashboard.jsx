@@ -29,18 +29,14 @@ const OrganismoDashboard = () => {
                   Gestionar Solicitudes de Traspaso Pendientes
                 </Link>
               </li>
-              {/* Puedes añadir más enlaces para otras gestiones del organismo */}
             </ul>
           </div>
-
-          {/* Aquí podrías añadir un resumen rápido de estadísticas o alertas */}
           <div className="bg-white p-6 rounded-lg shadow-md">
             <h2 className="text-xl font-semibold text-gray-800 mb-4">Información Rápida</h2>
             <p className="text-gray-600">
               Bienvenido al panel de control. Desde aquí puedes realizar las operaciones clave
               relacionadas con el registro y traspaso de vehículos.
             </p>
-            {/* Aquí se podrían cargar datos rápidos de solicitudes pendientes, etc. */}
           </div>
         </div>
       </div>
