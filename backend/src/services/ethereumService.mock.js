@@ -1,7 +1,7 @@
 const { keccak256 } = require('ethers/lib/utils');
 
 /* -------------------------------------------------------------------------- */
-/* Utilidades básicas                                                        */
+/* Utilidades básicas                                                         */
 /* -------------------------------------------------------------------------- */
 /**
  * Genera un hash Keccak-256 a partir de los datos proporcionados.
@@ -11,15 +11,15 @@ const { keccak256 } = require('ethers/lib/utils');
 const generateMockHash = (data) => keccak256(Buffer.from(data));
 
 /* -------------------------------------------------------------------------- */
-/* Estado in-memory que los tests pueden resetear                            */
-/* Declarado con 'let' para que pueda ser reasignado por la función reset   */
+/* Estado in-memory que los tests pueden resetear                             */
+/* Declarado con 'let' para que pueda ser reasignado por la función reset    */
 /* -------------------------------------------------------------------------- */
 /**
  * Estado interno mutable para los datos de vehículos mockeados.
  * Se inicializa vacío y se rellena con `initialMockVehiclesData` al cargar y resetear.
  * @type {Object.<string, Object>}
  */
-let MOCK_VEHICLES_DATA_STATE = {}; 
+let MOCK_VEHICLES_DATA_STATE = {};
 
 /**
  * Datos iniciales de vehículos mockeados para el estado.
@@ -97,7 +97,7 @@ const initialMockVehiclesData = {
   /** VINPENDING añadido para la prueba de solicitudes pendientes */
   "VINPENDING": {
     vin: "VINPENDING", placa: "PEND-ING", marca: "Nissan", modelo: "Versa", linea: "Sedan", color: "Azul",
-    historial: [{ 
+    historial: [{
         idEvento: 1, tipoEvento: "INSCRIPCION_INICIAL", hashDocumento: generateMockHash("docHashPending_initial"),
         fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 100, propietarioHash: generateMockHash("123456789"),
         soatVigenteAlEvento: true, tecnomecanicaVigenteAlEvento: true, impuestosAlDiaAlEvento: true,
@@ -105,9 +105,60 @@ const initialMockVehiclesData = {
         responsableRegistroHash: generateMockHash("ORGTRANSITO001")
     }],
     currentPropietarioHash: generateMockHash("123456789") // Propietario inicial: usuario1
-  }
+  },
+  /** VIN789 también pertenece al propietario 987654321 (no duplicado) */
+  "VIN789": {
+    vin: 'VIN789',
+    placa: 'DEF-456',
+    marca: 'Mazda',
+    modelo: '3',
+    linea: 'Sport',
+    color: 'Rojo',
+    historial: [
+      {
+        idEvento: 1,
+        tipoEvento: 'INSCRIPCION_INICIAL',
+        hashDocumento: generateMockHash('docHash4_initial'), // Original docHash4_initial
+        fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 400,
+        propietarioHash: generateMockHash('987654321'),
+        soatVigenteAlEvento: true,
+        tecnomecanicaVigenteAlEvento: false,
+        impuestosAlDiaAlEvento: true,
+        prendasAlDiaAlEvento: false,
+        multasPendientesAlEvento: false,
+        estadoRegistro: 'ACTIVO',
+        responsableRegistroHash: generateMockHash('ORGTRANSITO001'),
+      },
+    ],
+    currentPropietarioHash: generateMockHash('987654321'),
+  },
+  /** VIN952 es el vehículo que se agregó y que estaba sobrescribiendo a VIN789 */
+  "VIN952": { // <-- Clave corregida aquí
+    vin: 'VIN952',
+    placa: 'GCG-C92',
+    marca: 'PEUGEUT',
+    modelo: '1024',
+    linea: 'Sport',
+    color: 'Azul Cielo',
+    historial: [
+      {
+        idEvento: 1,
+        tipoEvento: 'INSCRIPCION_INICIAL',
+        hashDocumento: generateMockHash('docHash_VIN952_initial'), // <-- Hash único para VIN952
+        fechaEvento: Math.floor(Date.now() / 1000) - 86400 * 400,
+        propietarioHash: generateMockHash('987654321'), // Mantengo este propietario, cámbialo si quieres otro.
+        soatVigenteAlEvento: true,
+        tecnomecanicaVigenteAlEvento: false,
+        impuestosAlDiaAlEvento: true,
+        prendasAlDiaAlEvento: false,
+        multasPendientesAlEvento: false,
+        estadoRegistro: 'ACTIVO',
+        responsableRegistroHash: generateMockHash('ORGTRANSITO001'),
+      },
+    ],
+    currentPropietarioHash: generateMockHash('987654321'),
+  },
 };
-
 
 /**
  * Resetea el estado de los datos de vehículos mockeados a su configuración inicial.
@@ -181,7 +232,7 @@ const registrarEventoVehicular = async (
 
   // Crear o actualizar entrada
   if (_tipoEvento === 'INSCRIPCION_INICIAL') {
-    MOCK_VEHICLES_DATA_STATE[_vin] = { 
+    MOCK_VEHICLES_DATA_STATE[_vin] = {
       vin: _vin,
       placa: _placa,
       marca: _marca,
@@ -193,12 +244,12 @@ const registrarEventoVehicular = async (
     };
   } else {
     // Para TRASPASO actualiza la placa si cambió
-    MOCK_VEHICLES_DATA_STATE[_vin].placa = _placa; 
+    MOCK_VEHICLES_DATA_STATE[_vin].placa = _placa;
   }
 
   // Registrar evento
   const newEvent = {
-    idEvento: MOCK_VEHICLES_DATA_STATE[_vin].historial.length + 1, 
+    idEvento: MOCK_VEHICLES_DATA_STATE[_vin].historial.length + 1,
     tipoEvento: _tipoEvento,
     hashDocumento: _hashDocumento,
     fechaEvento: _fechaEvento,
@@ -212,8 +263,8 @@ const registrarEventoVehicular = async (
     responsableRegistroHash: _responsableRegistroHash,
   };
 
-  MOCK_VEHICLES_DATA_STATE[_vin].historial.push(newEvent); 
-  MOCK_VEHICLES_DATA_STATE[_vin].currentPropietarioHash = _propietarioHash; 
+  MOCK_VEHICLES_DATA_STATE[_vin].historial.push(newEvent);
+  MOCK_VEHICLES_DATA_STATE[_vin].currentPropietarioHash = _propietarioHash;
 
   return `0xmock_ethereum_tx_${Date.now()}`;
 };

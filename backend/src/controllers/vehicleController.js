@@ -240,8 +240,10 @@ const completeTransfer = async (req, res) => {
 // @desc    Obtiene los vehículos que un usuario autenticado posee actualmente
 // @route   GET /api/users/me/vehicles
 // @access  Private (Usuario con rol 'usuario')
+// @desc    Obtiene los vehículos que un usuario autenticado posee actualmente
+// @route   GET /api/users/me/vehicles
+// @access  Private (Usuario con rol 'usuario')
 const getMyVehicles = async (req, res) => {
-    
     if (req.user.role !== 'usuario') {
         return res.status(403).json({ message: 'Acceso denegado. Solo usuarios pueden ver sus vehículos.' });
     }
@@ -253,26 +255,36 @@ const getMyVehicles = async (req, res) => {
         const ownedVehicles = [];
 
         // Accedemos a los datos mockeados para la simulación
-        const mockVehicleData = ethereumService.getMockVehiclesData(); 
+        // Asegúrate de que ethereumService.getMockVehiclesData() devuelve una estructura iterable
+        const mockVehicleData = USE_MOCKS ? ethereumService.getMockVehiclesData() : null; // O tu lógica real para obtener vehículos
 
         if (mockVehicleData) {
-            for (const vin in mockVehicleData) {
-                if (mockVehicleData.hasOwnProperty(vin)) {
-                    const vehicle = mockVehicleData[vin];
+            for (const vinKey in mockVehicleData) {
+                if (mockVehicleData.hasOwnProperty(vinKey)) {
+                    const vehicle = mockVehicleData[vinKey];
                     if (vehicle.currentPropietarioHash === currentUserHash) {
+                        // Verifica si hay una solicitud de traspaso PENDIENTE para este VIN y este vendedor
+                        const pendingRequest = await TransferRequest.findOne({
+                            vehicleVIN: vehicle.vin,
+                            requesterUser: req.user._id, // La solicitud debe haber sido iniciada por el usuario autenticado
+                            status: 'PENDING_ORG_TRANSITO_APPROVAL'
+                        });
+
                         ownedVehicles.push({
                             vin: vehicle.vin,
                             placa: vehicle.placa,
                             marca: vehicle.marca,
                             modelo: vehicle.modelo,
                             linea: vehicle.linea,
-                            color: vehicle.color
+                            color: vehicle.color,
+                            // ¡Nueva bandera! Indica si hay una solicitud de traspaso pendiente
+                            isTransferPending: !!pendingRequest 
                         });
                     }
                 }
             }
         } else {
-            console.warn("Advertencia: Mocks de vehículos no accesibles en getMyVehicles. Devuelve array vacío.");
+            console.warn("Advertencia: Mocks de vehículos no accesibles o no hay lógica para obtener vehículos reales en getMyVehicles. Devuelve array vacío.");
         }
 
         res.status(200).json(ownedVehicles);
@@ -282,7 +294,6 @@ const getMyVehicles = async (req, res) => {
         res.status(500).json({ message: 'Error del servidor al obtener sus vehículos.' });
     }
 };
-
 // @desc    Obtiene las solicitudes de traspaso pendientes para el Organismo de Tránsito
 // @route   GET /api/organismo-transito/pending-transfers
 // @access  Private (Organismo de Tránsito)
@@ -302,6 +313,44 @@ const getPendingTransferRequests = async (req, res) => {
     }
 };
 
+// @desc    Rechaza una solicitud de traspaso pendiente
+// @route   PUT /api/transfers/reject/:requestId
+// @access  Private (Organismo de Tránsito)
+const rejectTransferRequest = async (req, res) => {
+    // req.user viene del middleware 'protect'
+    if (req.user.role !== 'organismo_transito') {
+        return res.status(403).json({ message: 'Acceso denegado. Solo Organismo de Tránsito puede rechazar solicitudes.' });
+    }
+
+    const { requestId } = req.params; // El ID de la solicitud a rechazar
+
+    try {
+        const transferRequest = await TransferRequest.findById(requestId);
+
+        if (!transferRequest) {
+            return res.status(404).json({ message: 'Solicitud de traspaso no encontrada.' });
+        }
+
+        // Solo se puede rechazar una solicitud que esté PENDIENTE
+        if (transferRequest.status !== 'PENDING_ORG_TRANSITO_APPROVAL') {
+            return res.status(400).json({ message: 'La solicitud no está pendiente de aprobación y no puede ser rechazada.' });
+        }
+
+        // Actualizar el estado de la solicitud en MongoDB a REJECTED
+        transferRequest.status = 'REJECTED';
+        await transferRequest.save();
+
+        // NO HAY INTERACCIÓN CON LA BLOCKCHAIN AQUÍ.
+        // La actualización en MongoDB es suficiente para liberar la solicitud
+        // y para que getMyVehicles ya no la considere 'isTransferPending'.
+
+        res.status(200).json({ message: 'Solicitud de traspaso rechazada exitosamente.' });
+
+    } catch (error) {
+        console.error('Error al rechazar la solicitud de traspaso:', error.message);
+        res.status(500).json({ message: `Error del servidor al rechazar la solicitud: ${error.message}` });
+    }
+};
 
 module.exports = {
     getVehicleHistory,
@@ -309,5 +358,7 @@ module.exports = {
     initiateTransferRequest,
     completeTransfer,
     getMyVehicles,
-    getPendingTransferRequests
+    getPendingTransferRequests,
+    // ¡Añade el nuevo controlador aquí!
+    rejectTransferRequest
 };
