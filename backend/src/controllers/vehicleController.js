@@ -13,7 +13,8 @@ const fabricService = USE_MOCKS
 
 const { generateKeccak256Hash } = require('../utils/hashUtils');
 const TransferRequest = require('../models/TransferRequest');
-const User = require('../models/User'); // Para verificar existencia del comprador
+const User = require('../models/User'); 
+const VehiculosIndex = require('../models/VehiculosIndex')
 
 // @desc    Consulta pública del historial de un vehículo
 // @route   GET /api/vehicles/:identifier/history
@@ -76,6 +77,32 @@ const registerInitialVehicle = async (req, res) => {
         // 2. Registrar en Fabric (blockchain privada), solo si Ethereum fue exitoso
         // Usamos registrarPropietarioPrivado para la inscripción inicial en Fabric
         await fabricService.registrarPropietarioPrivado(vin, cedulaPropietario);
+
+        res.status(201).json({
+            message: 'Vehículo registrado exitosamente con inscripción inicial.',
+            ethTxHash,
+            vin,
+            propietarioHash
+        });
+
+        // 3. Crear/Actualizar el registro en la base de datos off-chain (VehiculosIndex)
+        // Esto es crucial para que getMyVehicles funcione eficientemente en el entorno real.
+        await VehiculosIndex.findOneAndUpdate(
+            { vin: vin }, // Buscar por VIN
+            {
+                $set: {
+                    vin: vin,
+                    placa: placa,
+                    marca: marca,
+                    modelo: modelo,
+                    linea: linea,
+                    color: color,
+                    currentPropietarioHash: propietarioHash,
+                    currentPropietarioCedula: cedulaPropietario // Guardamos la cédula real aquí
+                }
+            },
+            { upsert: true, new: true } // upsert: crea si no existe; new: devuelve el documento actualizado
+        );
 
         res.status(201).json({
             message: 'Vehículo registrado exitosamente con inscripción inicial.',
@@ -223,6 +250,19 @@ const completeTransfer = async (req, res) => {
         // Alternativamente, se puede eliminar la solicitud si no necesitas un historial de solicitudes completadas
         // await TransferRequest.deleteOne({ _id: requestId });
 
+        // 4. ACTUALIZAR EL REGISTRO EN LA BASE DE DATOS OFF-CHAIN (VehiculosIndex)
+    // Esto es crucial para que getMyVehicles refleje el nuevo propietario.
+    await VehiculosIndex.findOneAndUpdate(
+        { vin: vin }, // Buscar el vehículo por su VIN
+        {
+            $set: {
+                currentPropietarioHash: nuevoPropietarioHash,
+                currentPropietarioCedula: newOwnerCedula // Actualizamos la cédula real del nuevo dueño
+            }
+        },
+        { new: true, upsert: false } // new: devuelve el documento actualizado; upsert: no crear si no existe
+    );
+
 
         res.status(200).json({
             message: 'Traspaso completado y registrado exitosamente en la blockchain.',
@@ -244,56 +284,77 @@ const completeTransfer = async (req, res) => {
 // @route   GET /api/users/me/vehicles
 // @access  Private (Usuario con rol 'usuario')
 const getMyVehicles = async (req, res) => {
+    // Verificar el rol del usuario
     if (req.user.role !== 'usuario') {
         return res.status(403).json({ message: 'Acceso denegado. Solo usuarios pueden ver sus vehículos.' });
     }
 
+    // Obtener la cédula del usuario autenticado y su hash
     const currentUserCedula = req.user.cedula;
     const currentUserHash = generateKeccak256Hash(currentUserCedula);
 
     try {
-        const ownedVehicles = [];
+        let ownedVehicles = [];
 
-        // Accedemos a los datos mockeados para la simulación
-        // Asegúrate de que ethereumService.getMockVehiclesData() devuelve una estructura iterable
-        const mockVehicleData = USE_MOCKS ? ethereumService.getMockVehiclesData() : null; // O tu lógica real para obtener vehículos
-
-        if (mockVehicleData) {
-            for (const vinKey in mockVehicleData) {
-                if (mockVehicleData.hasOwnProperty(vinKey)) {
-                    const vehicle = mockVehicleData[vinKey];
-                    if (vehicle.currentPropietarioHash === currentUserHash) {
-                        // Verifica si hay una solicitud de traspaso PENDIENTE para este VIN y este vendedor
-                        const pendingRequest = await TransferRequest.findOne({
-                            vehicleVIN: vehicle.vin,
-                            requesterUser: req.user._id, // La solicitud debe haber sido iniciada por el usuario autenticado
-                            status: 'PENDING_ORG_TRANSITO_APPROVAL'
-                        });
-
-                        ownedVehicles.push({
-                            vin: vehicle.vin,
-                            placa: vehicle.placa,
-                            marca: vehicle.marca,
-                            modelo: vehicle.modelo,
-                            linea: vehicle.linea,
-                            color: vehicle.color,
-                            // ¡Nueva bandera! Indica si hay una solicitud de traspaso pendiente
-                            isTransferPending: !!pendingRequest 
-                        });
+        // Lógica condicional para usar mocks o la base de datos off-chain
+        if (USE_MOCKS) {
+            // Si USE_MOCKS es true, usamos los datos mockeados del servicio Ethereum
+            console.log('[getMyVehicles] Usando datos mockeados para vehículos.');
+            const mockVehicleData = ethereumService.getMockVehiclesData();
+            
+            if (mockVehicleData) {
+                // Iterar sobre los vehículos mockeados para encontrar los del propietario actual
+                for (const vinKey in mockVehicleData) {
+                    if (mockVehicleData.hasOwnProperty(vinKey)) {
+                        const vehicle = mockVehicleData[vinKey];
+                        if (vehicle.currentPropietarioHash === currentUserHash) {
+                            ownedVehicles.push({
+                                vin: vehicle.vin,
+                                placa: vehicle.placa,
+                                marca: vehicle.marca,
+                                modelo: vehicle.modelo,
+                                linea: vehicle.linea,
+                                color: vehicle.color
+                            });
+                        }
                     }
                 }
+            } else {
+                console.warn("Advertencia: Mocks de vehículos no accesibles en getMyVehicles. Devolviendo array vacío.");
             }
         } else {
-            console.warn("Advertencia: Mocks de vehículos no accesibles o no hay lógica para obtener vehículos reales en getMyVehicles. Devuelve array vacío.");
+            // Si USE_MOCKS es false, consultamos la base de datos off-chain (VehiculosIndex)
+            console.log('[getMyVehicles] Usando base de datos off-chain (VehiculosIndex) para vehículos reales.');
+            // Realizamos una consulta eficiente por el hash del propietario actual
+            ownedVehicles = await VehiculosIndex.find({ currentPropietarioHash: currentUserHash }).lean();
         }
 
-        res.status(200).json(ownedVehicles);
+        // Lógica para verificar solicitudes de traspaso pendientes (común para mocks y real)
+        // Esto se consulta siempre en MongoDB (modelo TransferRequest)
+        const pendingTransferRequests = await TransferRequest.find({
+            requesterUser: req.user._id, // El usuario actual es el vendedor
+            status: 'PENDING_ORG_TRANSITO_APPROVAL',
+            vehicleVIN: { $in: ownedVehicles.map(v => v.vin) } // Solo buscar para los VINs que ya posee
+        });
+
+        // Convertir las solicitudes pendientes a un Set para una búsqueda más rápida
+        const pendingVins = new Set(pendingTransferRequests.map(req => req.vehicleVIN));
+
+        // Enriquecer los vehículos con la bandera isTransferPending
+        const enrichedVehicles = ownedVehicles.map(vehicle => ({
+            ...vehicle,
+            isTransferPending: pendingVins.has(vehicle.vin)
+        }));
+
+        // Enviar la respuesta con los vehículos enriquecidos
+        res.status(200).json(enrichedVehicles);
 
     } catch (error) {
         console.error('Error al obtener los vehículos del usuario:', error.message);
         res.status(500).json({ message: 'Error del servidor al obtener sus vehículos.' });
     }
 };
+
 // @desc    Obtiene las solicitudes de traspaso pendientes para el Organismo de Tránsito
 // @route   GET /api/organismo-transito/pending-transfers
 // @access  Private (Organismo de Tránsito)
@@ -359,6 +420,5 @@ module.exports = {
     completeTransfer,
     getMyVehicles,
     getPendingTransferRequests,
-    // ¡Añade el nuevo controlador aquí!
     rejectTransferRequest
 };
