@@ -4,14 +4,18 @@ FROM node:20-alpine
 WORKDIR /app
 
 # Copia solo los archivos necesarios para instalar dependencias primero
-COPY package.json package-lock.json ./blockchain/ethereum/
-COPY blockchain/ethereum/ ./blockchain/ethereum/
+# NOTA LA RUTA DE ORIGEN: blockchain/ethereum/package.json
+# Y la ruta de destino: /app/blockchain/ethereum/
+COPY blockchain/ethereum/package.json blockchain/ethereum/package-lock.json ./blockchain/ethereum/
 
-# Instala dependencias globales y del proyecto
-RUN npm install -g hardhat ganache-cli wait-on && \
-    cd blockchain/ethereum && npm install && cd /app
+# Instala dependencias globales
+RUN npm install -g hardhat ganache-cli wait-on
+
+# Instala dependencias del proyecto Ethereum (dentro del directorio blockchain/ethereum del contenedor)
+RUN cd blockchain/ethereum && npm install && cd /app
 
 # Copia el resto del código de Ethereum
+# Esto copiará todo lo demás dentro de blockchain/ethereum, como scripts, contratos, etc.
 COPY blockchain/ethereum/ blockchain/ethereum/
 
 # Script para iniciar Hardhat y desplegar el contrato
@@ -20,4 +24,3 @@ COPY .devcontainer/start-services.sh .devcontainer/start-services.sh
 # Comando para ejecutar el servicio de Ethereum
 # Ejecuta el script start-services.sh con el argumento 'ethereum'
 CMD ["/bin/sh", "-c", ".devcontainer/start-services.sh ethereum && tail -f /dev/null"]
-# `tail -f /dev/null` mantiene el contenedor en ejecución después de que el script termina
