@@ -1,0 +1,42 @@
+# Usa una imagen base que tenga Go y Docker CLI.
+# Esta imagen de Docker oficial es una buena opción para escenarios de Docker-in-Docker.
+FROM docker:24.0.5-dind-alpine3.18
+
+# Instala Go (versión 1.21 como en tu devcontainer.json)
+RUN apk add --no-cache go=1.21.0-r0 git curl bash && \
+    go install golang.org/x/tools/cmd/goimports@latest && \
+    go install golang.org/x/lint/golint@latest && \
+    go install golang.org/x/tools/cmd/vet@latest
+
+WORKDIR /app
+
+# Copia los scripts de setup y start-services
+COPY .devcontainer/setup.sh .devcontainer/setup.sh
+COPY .devcontainer/start-services.sh .devcontainer/start-services.sh
+
+# Copia el código de Fabric y los chaincodes
+COPY blockchain/fabric/ blockchain/fabric/
+
+# Ejecuta el script de setup para Fabric
+# Necesitamos iniciar el daemon de Docker dentro de este contenedor para que Fabric funcione.
+# Luego ejecutamos el setup.sh.
+# Ajusta las variables de entorno para Fabric como en tu devcontainer.json
+ENV FABRIC_VERSION=2.4.9
+ENV FABRIC_CA_VERSION=1.5.9
+
+# El script de setup de Fabric necesita que el daemon de Docker esté corriendo.
+# Esto se maneja con el CMD, que inicia dockerd y luego ejecuta el setup.
+# El setup.sh clonará fabric-samples en /workspaces/fabric-setup, que mapearemos a /app/fabric-setup aquí.
+# Asegúrate de que el script `setup.sh` sea idempotente o que maneje la existencia de `fabric-samples`.
+RUN mkdir -p /app/fabric-setup
+
+# Comando para ejecutar el servicio de Fabric
+# Inicia el daemon de Docker en segundo plano, espera a que esté listo,
+# luego ejecuta el setup de Fabric y el inicio de la red.
+CMD ["/bin/sh", "-c", "\
+    dockerd-entrypoint.sh & \
+    while (! docker info > /dev/null 2>&1); do echo \"Waiting for Docker daemon...\"; sleep 1; done; \
+    bash .devcontainer/setup.sh && \
+    bash .devcontainer/start-services.sh fabric && \
+    tail -f /dev/null \
+"]

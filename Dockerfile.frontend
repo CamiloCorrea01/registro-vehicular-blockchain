@@ -1,0 +1,18 @@
+# Usa una imagen base de Node.js
+FROM node:20-alpine
+
+WORKDIR /app/frontend
+
+# Copia solo los archivos necesarios para instalar dependencias primero
+COPY frontend/package.json frontend/package-lock.json ./
+
+# Instala dependencias
+RUN npm install
+
+# Copia el resto del código del frontend
+COPY frontend/ .
+
+# Comando para iniciar el frontend
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+# `--host 0.0.0.0` es crucial para que Vite escuche en todas las interfaces de red dentro del contenedor,
+# permitiendo que sea accesible desde fuera.

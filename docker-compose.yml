@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  ethereum:
+    build:
+      context: .
+      dockerfile: Dockerfile.ethereum
+    ports:
+      - "8545:8545" # Expone el puerto de Hardhat si necesitas accederlo desde fuera del contenedor
+    volumes:
+      - ./blockchain/ethereum:/app/blockchain/ethereum # Monta el código de Ethereum
+    networks:
+      - blockchain-network
+
+  fabric:
+    build:
+      context: .
+      dockerfile: Dockerfile.fabric
+    # Para que Fabric pueda levantar sus propios contenedores Docker, necesita acceso al daemon de Docker del host.
+    # Esto se logra montando el socket de Docker. Ten en cuenta las implicaciones de seguridad de esto.
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./blockchain/fabric:/app/blockchain/fabric # Monta el código de Fabric
+    environment:
+      # Variables de entorno para Fabric, tomadas de tu devcontainer.json
+      - FABRIC_VERSION=2.4.9
+      - FABRIC_CA_VERSION=1.5.9
+    networks:
+      - blockchain-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "3000:3000" # Puerto del backend
+    volumes:
+      - ./backend:/app/backend # Monta el código del backend
+    environment:
+      # Configura estas variables según cómo tu backend se conecta a las blockchains
+      # Usa los nombres de servicio de Docker Compose para la comunicación interna
+      - ETHEREUM_RPC_URL=http://ethereum:8545
+      # Asume que tu backend necesita una ruta al perfil de conexión de Fabric.
+      # Podrías necesitar generar este archivo en el contenedor Fabric y luego copiarlo o montarlo.
+      # Por ahora, dejo un placeholder. Podrías necesitar ajustar esto.
+      - FABRIC_CONNECTION_PROFILE_PATH=/app/fabric-connection-profile.json
+      # Variable para deshabilitar los mocks, según tu descripción
+      - USE_MOCKS=false # O el nombre de tu variable que desactiva los mocks
+    depends_on:
+      - ethereum
+      - fabric
+    networks:
+      - blockchain-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "5173:5173" # Puerto del frontend
+    volumes:
+      - ./frontend:/app/frontend # Monta el código del frontend
+    environment:
+      # Configura la URL del backend para que el frontend pueda comunicarse
+      - VITE_BACKEND_URL=http://backend:3000 # Usa el nombre de servicio de Docker Compose
+    depends_on:
+      - backend
+    networks:
+      - blockchain-network
+
+networks:
+  blockchain-network:
+    driver: bridge
