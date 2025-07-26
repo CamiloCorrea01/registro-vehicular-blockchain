@@ -3,7 +3,7 @@
 FROM docker:24.0.5-dind-alpine3.18
 
 # Instala Go (versión 1.21 como en tu devcontainer.json)
-RUN apk add --no-cache go=1.21.0-r0 git curl bash && \
+RUN apk add --no-cache go git curl bash \
     go install golang.org/x/tools/cmd/goimports@latest && \
     go install golang.org/x/lint/golint@latest && \
     go install golang.org/x/tools/cmd/vet@latest
@@ -39,4 +39,4 @@ CMD ["/bin/sh", "-c", "\
     bash .devcontainer/setup.sh && \
     bash .devcontainer/start-services.sh fabric && \
     tail -f /dev/null \
-"]
+    "]
