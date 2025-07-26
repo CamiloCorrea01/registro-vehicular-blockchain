@@ -1,42 +1,29 @@
-# Usa una imagen base que tenga Go y Docker CLI.
-# Esta imagen de Docker oficial es una buena opción para escenarios de Docker-in-Docker.
-FROM docker:24.0.5-dind-alpine3.18
+FROM alpine:3.18
 
-# Instala Go (versión 1.21 como en tu devcontainer.json)
-RUN apk add --no-cache go git curl bash \
-    go install golang.org/x/tools/cmd/goimports@latest && \
-    go install golang.org/x/lint/golint@latest && \
-    go install golang.org/x/tools/cmd/vet@latest
-
-WORKDIR /app
-
-# Copia los scripts de setup y start-services
-COPY .devcontainer/setup.sh .devcontainer/setup.sh
-COPY .devcontainer/start-services.sh .devcontainer/start-services.sh
-
-# Copia el código de Fabric y los chaincodes
-COPY blockchain/fabric/ blockchain/fabric/
-
-# Ejecuta el script de setup para Fabric
-# Necesitamos iniciar el daemon de Docker dentro de este contenedor para que Fabric funcione.
-# Luego ejecutamos el setup.sh.
-# Ajusta las variables de entorno para Fabric como en tu devcontainer.json
+# Variables necesarias
 ENV FABRIC_VERSION=2.4.9
 ENV FABRIC_CA_VERSION=1.5.9
+ENV GO_VERSION=1.20.6
 
-# El script de setup de Fabric necesita que el daemon de Docker esté corriendo.
-# Esto se maneja con el CMD, que inicia dockerd y luego ejecuta el setup.
-# El setup.sh clonará fabric-samples en /workspaces/fabric-setup, que mapearemos a /app/fabric-setup aquí.
-# Asegúrate de que el script `setup.sh` sea idempotente o que maneje la existencia de `fabric-samples`.
-RUN mkdir -p /app/fabric-setup
+# Instalación de dependencias básicas y Go
+RUN apk add --no-cache bash git curl tar go
 
-# Comando para ejecutar el servicio de Fabric
-# Inicia el daemon de Docker en segundo plano, espera a que esté listo,
-# luego ejecuta el setup de Fabric y el inicio de la red.
-CMD ["/bin/sh", "-c", "\
-    dockerd-entrypoint.sh & \
-    while (! docker info > /dev/null 2>&1); do echo \"Waiting for Docker daemon...\"; sleep 1; done; \
-    bash .devcontainer/setup.sh && \
-    bash .devcontainer/start-services.sh fabric && \
-    tail -f /dev/null \
-    "]
+# Instalar herramientas de Go con versiones específicas
+RUN go install golang.org/x/tools/cmd/goimports@v0.1.12 && \
+    go install golang.org/x/lint/golint@v0.0.0-20201208152925-83fdc39ff7b5
+
+# Crear directorio de trabajo
+WORKDIR /workspace
+
+# Clonar y configurar Fabric Samples
+RUN mkdir -p /workspace/fabric-setup && \
+    cd /workspace/fabric-setup && \
+    git clone https://github.com/hyperledger/fabric-samples.git && \
+    cd fabric-samples && \
+    curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh && \
+    chmod +x install-fabric.sh && \
+    ./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker && \
+    echo 'export PATH=$PATH:/workspace/fabric-setup/fabric-samples/bin' >> ~/.bashrc
+
+# Mostrar confirmación
+RUN echo "✅ Fabric y herramientas Go instaladas correctamente"
