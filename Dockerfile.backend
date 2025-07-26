@@ -1,0 +1,16 @@
+# Usa una imagen base de Node.js
+FROM node:20-alpine
+
+WORKDIR /app/backend
+
+# Copia solo los archivos necesarios para instalar dependencias primero
+COPY backend/package.json backend/package-lock.json ./
+
+# Instala dependencias
+RUN npm install
+
+# Copia el resto del código del backend
+COPY backend/ .
+
+# Comando para iniciar el backend
+CMD ["npm", "start"]
