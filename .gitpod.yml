@@ -1,24 +1,27 @@
 # .gitpod.yml
 
-image: gitpod/workspace-full:latest
+image: gitpod/workspace-full:latest # Esta imagen ya trae Node.js, Go, Docker, etc.
 
 env:
   FABRIC_VERSION: 2.4.9
   FABRIC_CA_VERSION: 1.5.9
 
 tasks:
-  - init: |
+  - name: Global Setup and Ethereum/Fabric Init
+    init: |
       echo "--- PASO 1: Configurando Node.js y NPM ---"
       node -v
       npm -v
 
       echo "--- PASO 2: Instalando Hardhat y dependencias de Ethereum ---"
+      # Estas instalaciones globales son para comandos ejecutados en el host de Gitpod
       npm install -g hardhat
       npm install -g ganache-cli
       hardhat --version
       ganache-cli --version
 
       cd /workspace/registro-vehicular-blockchain/blockchain/ethereum
+      # npm install para las dependencias del proyecto Ethereum en el host
       npm install
       cd /workspace/registro-vehicular-blockchain
 
@@ -29,48 +32,88 @@ tasks:
         git clone https://github.com/hyperledger/fabric-samples.git
       fi
       cd fabric-samples
+      # Descarga e instala los binarios de Fabric (que pueden usar Docker internamente)
       curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh && chmod +x install-fabric.sh
       ./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker
 
       echo "--- PASO 4: Verificando binarios de Fabric y PATH ---"
       ls -l bin/
+      # Asegura que los binarios de Fabric estén en el PATH para las otras tareas
       echo 'export PATH=$PATH:/workspace/fabric-setup/fabric-samples/bin' >> ~/.bashrc
 
       cd /workspace/registro-vehicular-blockchain
 
-  - command: |
+  - name: Start Hardhat Network
+    command: |
       echo "--- Iniciando Hardhat Network en modo desarrollo (http://localhost:8545) ---"
       cd /workspace/registro-vehicular-blockchain/blockchain/ethereum
-      sleep 10
+      # Puedes añadir un 'sleep' si es necesario para que el puerto esté disponible
+      # antes de que el backend intente conectarse, aunque Gitpod maneja dependencias
       npx hardhat node
 
-  - command: |
+  - name: Deploy Ethereum Contract
+    command: |
       echo "--- Desplegando el contrato Ethereum en Hardhat Network ---"
       cd /workspace/registro-vehicular-blockchain/blockchain/ethereum
-      sleep 10
+      # Es crucial que Hardhat Network esté completamente levantado antes de desplegar
+      # 'wait-on' (si lo instalas globalmente) o un loop de espera simple puede ayudar
+      sleep 15 # Aumentado el sleep para dar más tiempo a Hardhat Node
       npx hardhat run scripts/deploy.js --network localhost
 
-  - command: |
+  - name: Start Hyperledger Fabric Network
+    command: |
       echo "--- Levantando Hyperledger Fabric Network ---"
+      # source ~/.bashrc es importante para que el PATH de Fabric funcione
       source ~/.bashrc
       cd /workspace/fabric-setup/fabric-samples/test-network
+      # 'up -s' inicia la red y despliega los chaincodes de ejemplo. Asegúrate de que tus chaincodes
+      # personalizados se desplieguen después si es necesario.
       ./network.sh up -s
-      docker ps -a
+      docker ps -a # Para ver los contenedores de Fabric levantados
 
-  - command: |
+  - name: Start Backend
+    command: |
       echo "--- Iniciando el Backend ---"
       cd /workspace/registro-vehicular-blockchain/backend
+      # Instala las dependencias del backend en el host de Gitpod
       npm install
+      # Asegúrate de que tu script 'npm start' en backend/package.json
+      # apunte a las URLs correctas (ej: http://localhost:8545 para Ethereum).
       npm start
+
+  - name: Start Frontend # <--- ¡NUEVA TAREA PARA EL FRONTEND!
+    command: |
+      echo "--- Iniciando el Frontend ---"
+      cd /workspace/registro-vehicular-blockchain/frontend
+      # Instala las dependencias del frontend en el host de Gitpod
+      npm install
+      # Comando para iniciar el servidor de desarrollo de Vite
+      # Asegúrate de que tu script 'npm run dev' en frontend/package.json
+      # apunte a la URL correcta del backend (ej: http://localhost:3000).
+      npm run dev -- --host 0.0.0.0 # --host 0.0.0.0 es crucial para que Vite escuche en todas las interfaces
 
 ports:
   - port: 3000
-    onOpen: open-browser
-  - port: 8545
+    onOpen: open-browser # Backend API
+  - port: 5173
+    onOpen: open-preview # <--- ¡IMPORTANTE para el Frontend! Abre la app en un panel de vista previa
+  - port: 8545 # Ethereum Hardhat
     onOpen: ignore
+  # Puertos de Fabric (pueden variar según tu configuración de red)
   - port: 7050
     onOpen: ignore
   - port: 7051
     onOpen: ignore
   - port: 9051
     onOpen: ignore
+  # Otros puertos de Fabric que puedas necesitar exponer
+  - port: 8080 # Posiblemente un explorador de Fabric o una API de test
+    onOpen: ignore
+
+# Si quieres instalar extensiones de VS Code en tu espacio de trabajo de Gitpod
+# vscode:
+#   extensions:
+#     - ms-azuretools.vscode-docker # Útil para ver contenedores si Fabric los usa
+#     - esbenp.prettier-vscode
+#     - dbaeumer.vscode-eslint
+#     - formulahendry.terminal
