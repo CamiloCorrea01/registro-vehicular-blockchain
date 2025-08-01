@@ -5,33 +5,49 @@ const vehicleRoutes = require('./routes/vehicleRoutes');
 const organismoTransitoRoutes = require('./routes/organismoTransitoRoutes');
 const swaggerUi = require('swagger-ui-express');
 const YAML = require('yamljs');
-// const { protect } = require('./middleware/authMiddleware');
-
-// Temporal: console.log para verificar el JWT_SECRET
-console.log('App.js está viendo JWT_SECRET como:', process.env.JWT_SECRET);
-
+const fs = require('fs');
+const path = require('path');
 
 const app = express();
 
-// Middlewares
+// === Middlewares ===
 app.use(express.json());
-app.use(cors());
 
+// CORS dinámico: permite origen local, desde contenedor o desde variable de entorno
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://frontend:5173',
+  process.env.FRONTEND_URL,
+].filter(Boolean); // Elimina valores undefined/null
 
-// Cargar la especificación OpenAPI
-const swaggerDocument = YAML.load('./swagger-spec.yaml'); // Asegúrate que la ruta sea correcta
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`No permitido por CORS: ${origin}`));
+    }
+  },
+  credentials: true,
+}));
 
-// Servir la documentación Swagger UI en una ruta específica
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+// === Documentación Swagger ===
+const swaggerPath = path.join(__dirname, 'swagger-spec.yaml');
 
-// Rutas de la API
+if (fs.existsSync(swaggerPath)) {
+  const swaggerDocument = YAML.load(swaggerPath);
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+} else {
+  console.warn('No se encontró el archivo swagger-spec.yaml');
+}
+
+// === Rutas ===
 app.get('/', (req, res) => {
-    res.send('Backend de Registro Vehicular funcionando.');
+  res.send('Backend de Registro Vehicular funcionando.');
 });
 
 app.use('/api/auth', authRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/organismo-transito', organismoTransitoRoutes);
-
 
 module.exports = app;

@@ -31,10 +31,10 @@ services:
       dockerfile: Dockerfile.backend
     ports:
       - "3000:3000"
-    environment:
-      - ETHEREUM_RPC_URL=http://ethereum:8545
-      - FABRIC_CONNECTION_PROFILE_PATH=/app/fabric-connection-profile.json
-      - USE_MOCKS=false
+    env_file:
+      - .env
+    volumes:
+      - ./blockchain/fabric:/app/blockchain/fabric
     depends_on:
       - ethereum
       - fabric
@@ -47,8 +47,8 @@ services:
       dockerfile: Dockerfile.frontend
     ports:
       - "5173:5173"
-    environment:
-      - VITE_BACKEND_URL=http://backend:3000
+    env_file:
+      - .env
     depends_on:
       - backend
     networks:
