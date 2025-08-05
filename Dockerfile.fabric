@@ -6,9 +6,9 @@ ENV FABRIC_CA_VERSION=1.5.9
 ENV GO_VERSION=1.20.6
 
 # Instalación de dependencias básicas y Go
-RUN apk add --no-cache bash git curl tar go
+RUN apk add --no-cache bash git curl tar go docker openrc
 
-# Instalar herramientas de Go con versiones específicas
+# Instalar herramientas de Go
 RUN go install golang.org/x/tools/cmd/goimports@v0.1.12 && \
     go install golang.org/x/lint/golint@v0.0.0-20201208152925-83fdc39ff7b5
 
@@ -25,5 +25,9 @@ RUN mkdir -p /workspace/fabric-setup && \
     ./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker && \
     echo 'export PATH=$PATH:/workspace/fabric-setup/fabric-samples/bin' >> ~/.bashrc
 
-# Mostrar confirmación
-RUN echo "✅ Fabric y herramientas Go instaladas correctamente"
+# Copiar el script que inicia Fabric y copia los archivos al backend
+COPY .devcontainer/fabric/start-fabric.sh /workspace/start-fabric.sh
+RUN chmod +x /workspace/start-fabric.sh
+
+# Comando para iniciar Fabric y dejar el contenedor activo
+CMD ["/bin/sh", "-c", "/workspace/start-fabric.sh && tail -f /dev/null"]
