@@ -2,22 +2,19 @@
 
 set -e
 
-echo "Iniciando red de Hyperledger Fabric..."
+echo "🚀 Iniciando red Hyperledger Fabric..."
+
+# Clonar fabric-samples si no existe
+if [ ! -d "/workspace/fabric-samples" ]; then
+  git clone https://github.com/hyperledger/fabric-samples.git /workspace/fabric-samples
+fi
 
 cd /workspace/fabric-samples/test-network
 
-./network.sh up createChannel -ca
+# Agregar PATH para encontrar binarios
+export PATH="/workspace/fabric-bin/bin:$PATH"
 
-# Esperar a que los archivos estén generados
-sleep 5
+# Iniciar la red de prueba
+./network.sh up -s
 
-SOURCE=/workspace/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/connection-org1.json
-DEST=/app/backend/blockchain/fabric
-
-echo "Verificando destino $DEST..."
-mkdir -p "$DEST"
-
-echo "Copiando archivo de conexión desde $SOURCE"
-cp "$SOURCE" "$DEST"
-
-echo "Archivo copiado a: $DEST"
+echo "✅ Red Fabric levantada con éxito."

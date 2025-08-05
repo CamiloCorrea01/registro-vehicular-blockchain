@@ -1,33 +1,23 @@
-FROM alpine:3.18
+FROM ubuntu:22.04
 
-# Variables necesarias
-ENV FABRIC_VERSION=2.4.9
-ENV FABRIC_CA_VERSION=1.5.9
-ENV GO_VERSION=1.20.6
+# Instala las dependencias necesarias.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash \
+    curl \
+    tar \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
-# Instalación de dependencias básicas y Go
-RUN apk add --no-cache bash git curl tar go docker openrc
+# Descarga y extrae los binarios de Fabric y Fabric CA a una carpeta temporal.
+RUN curl -sSL https://github.com/hyperledger/fabric/releases/download/v2.4.9/hyperledger-fabric-linux-amd64-2.4.9.tar.gz \
+    | tar -xz -C /tmp && \
+    curl -sSL https://github.com/hyperledger/fabric-ca/releases/download/v1.5.9/hyperledger-fabric-ca-linux-amd64-1.5.9.tar.gz \
+    | tar -xz -C /tmp
 
-# Instalar herramientas de Go
-RUN go install golang.org/x/tools/cmd/goimports@v0.1.12 && \
-    go install golang.org/x/lint/golint@v0.0.0-20201208152925-83fdc39ff7b5
+# Mueve los binarios de la carpeta temporal a una carpeta en el PATH.
+RUN mv /tmp/bin/* /usr/local/bin/ && \
+    rm -rf /tmp/bin
 
-# Crear directorio de trabajo
-WORKDIR /workspace
-
-# Clonar y configurar Fabric Samples
-RUN mkdir -p /workspace/fabric-setup && \
-    cd /workspace/fabric-setup && \
-    git clone https://github.com/hyperledger/fabric-samples.git && \
-    cd fabric-samples && \
-    curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh && \
-    chmod +x install-fabric.sh && \
-    ./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker && \
-    echo 'export PATH=$PATH:/workspace/fabric-setup/fabric-samples/bin' >> ~/.bashrc
-
-# Copiar el script que inicia Fabric y copia los archivos al backend
-COPY .devcontainer/fabric/start-fabric.sh /workspace/start-fabric.sh
-RUN chmod +x /workspace/start-fabric.sh
-
-# Comando para iniciar Fabric y dejar el contenedor activo
-CMD ["/bin/sh", "-c", "/workspace/start-fabric.sh && tail -f /dev/null"]
+# Verifica que los binarios se instalaron correctamente.
+RUN which peer && which orderer && which fabric-ca-client && \
+    peer version && orderer version && fabric-ca-client version && echo "✅ Fabric listo final"
