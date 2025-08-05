@@ -2,7 +2,7 @@
 
 set -e
 
-echo "🚀 Iniciando red de Hyperledger Fabric..."
+echo "Iniciando red de Hyperledger Fabric..."
 
 cd /workspace/fabric-samples/test-network
 
@@ -14,10 +14,10 @@ sleep 5
 SOURCE=/workspace/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/connection-org1.json
 DEST=/app/backend/blockchain/fabric
 
-echo "📂 Verificando destino $DEST..."
+echo "Verificando destino $DEST..."
 mkdir -p "$DEST"
 
-echo "📦 Copiando archivo de conexión desde $SOURCE"
+echo "Copiando archivo de conexión desde $SOURCE"
 cp "$SOURCE" "$DEST"
 
 echo "Archivo copiado a: $DEST"
