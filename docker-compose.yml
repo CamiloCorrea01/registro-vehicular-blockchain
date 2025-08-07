@@ -5,22 +5,12 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.ethereum
+    container_name: registro-vehicular-blockchain-ethereum-1
     ports:
       - "8545:8545"
     volumes:
       - ./blockchain/ethereum:/app/blockchain/ethereum
-    networks:
-      - blockchain-network
-
-  fabric:
-    build:
-      context: .
-      dockerfile: Dockerfile.fabric
-    volumes:
-      - ./backend:/app/backend
-    environment:
-      - FABRIC_VERSION=2.4.9
-      - FABRIC_CA_VERSION=1.5.9
+      - ./backend/contracts:/app/backend/contracts
     networks:
       - blockchain-network
 
@@ -28,15 +18,19 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.backend
+    container_name: registro-vehicular-blockchain-backend-1
+    entrypoint: ["bash"]
+    command: ["/app/start-backend.sh"]
     ports:
       - "3000:3000"
-    env_file:
-      - backend/.env
     volumes:
+      # Montamos la carpeta del backend
       - ./backend:/app/backend
+      # Montamos el script de inicio
+      - ./start-backend.sh:/app/start-backend.sh
+      - ./backend/contracts:/app/backend/contracts
     depends_on:
       - ethereum
-      - fabric
     networks:
       - blockchain-network
 
@@ -44,6 +38,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+    container_name: registro-vehicular-blockchain-frontend-1
     ports:
       - "5173:5173"
     env_file:

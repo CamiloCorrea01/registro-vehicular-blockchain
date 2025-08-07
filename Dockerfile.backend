@@ -1,16 +1,19 @@
-# Usa una imagen base de Node.js
+# Usa una imagen base de Node.js con Alpine para un menor tamaño
 FROM node:20-alpine
 
+# Instala netcat y bash, que son necesarios para el script de inicio
+RUN apk update && apk add --no-cache bash netcat-openbsd
+
+# Copia toda la carpeta del backend de tu proyecto local a la carpeta /app/backend en el contenedor
+COPY ./backend /app/backend
+
+# Establece el directorio de trabajo para todas las operaciones subsiguientes
 WORKDIR /app/backend
 
-# Copia solo los archivos necesarios para instalar dependencias primero
-COPY backend/package.json backend/package-lock.json ./
-
-# Instala dependencias
+# Instala las dependencias de Node.js
 RUN npm install
 
-# Copia el resto del código del backend
-COPY backend/ .
+# Expon el puerto de la aplicación
+EXPOSE 3000
 
-# Comando para iniciar el backend
-CMD ["npm", "start"]
+# El ENTRYPOINT y el COMMAND se definen en docker-compose.yml para mayor flexibilidad
