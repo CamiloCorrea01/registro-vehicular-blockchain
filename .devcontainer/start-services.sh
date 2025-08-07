@@ -35,7 +35,7 @@ case "$SERVICE_NAME" in
         [[ -s "$HOME/.gvm/scripts/gvm" ]] && source "$HOME/.gvm/scripts/gvm" || true
 
         echo "Descargando la red Fabric existente si hay alguna..."
-        cd /workspaces/fabric-setup/fabric-samples/test-network
+        cd /workspace/fabric-setup/fabric-samples/test-network
         ./network.sh down
 
         echo "Levantando la red Fabric y creando el canal..."

@@ -1,26 +1,22 @@
-# Usa una imagen base de Node.js, similar a tu devcontainer.json
-FROM node:20-alpine
+# Dockerfile.ethereum
+FROM node:18
 
-WORKDIR /app
-
-# Copia solo los archivos necesarios para instalar dependencias primero
-# NOTA LA RUTA DE ORIGEN: blockchain/ethereum/package.json
-# Y la ruta de destino: /app/blockchain/ethereum/
-COPY blockchain/ethereum/package.json blockchain/ethereum/package-lock.json ./blockchain/ethereum/
+WORKDIR /app/blockchain/ethereum
 
 # Instala dependencias globales
-RUN npm install -g hardhat ganache-cli wait-on
+RUN npm install -g hardhat ganache-cli
 
-# Instala dependencias del proyecto Ethereum (dentro del directorio blockchain/ethereum del contenedor)
-RUN cd blockchain/ethereum && npm install && cd /app
+# Copia solo package.json y package-lock.json primero (mejor para cache)
+COPY ./blockchain/ethereum/package*.json ./
 
-# Copia el resto del código de Ethereum
-# Esto copiará todo lo demás dentro de blockchain/ethereum, como scripts, contratos, etc.
-COPY blockchain/ethereum/ blockchain/ethereum/
+# Instala dependencias del proyecto
+RUN npm install
 
-# Script para iniciar Hardhat y desplegar el contrato
-COPY .devcontainer/start-services.sh .devcontainer/start-services.sh
+# Copia el resto del código de contratos
+COPY ./blockchain/ethereum .
 
-# Comando para ejecutar el servicio de Ethereum
-# Ejecuta el script start-services.sh con el argumento 'ethereum'
-CMD ["/bin/sh", "-c", ".devcontainer/start-services.sh ethereum && tail -f /dev/null"]
+# Expone el puerto por donde Hardhat sirve
+EXPOSE 8545
+
+# Comando por defecto: inicia Hardhat y despliega contrato
+CMD ["sh", "-c", "npx hardhat node & sleep 10 && npx hardhat run scripts/deploy.js --network localhost && tail -f /dev/null"]
