@@ -1,31 +1,30 @@
 #!/bin/bash
+set -e
 
-# --- PASO 1: Descargar los binarios y las imágenes de Docker de Fabric ---
-echo "--- Descargando Hyperledger Fabric ---"
+FABRIC_VERSION=${FABRIC_VERSION:-2.4.9}
+FABRIC_CA_VERSION=${FABRIC_CA_VERSION:-1.5.9}
 
-# Navega al directorio donde se guardarán los archivos de Fabric
-cd /workspace/registro-vehicular-blockchain/.devcontainer/fabric
+echo "--- Instalando Fabric samples y binarios ---"
+mkdir -p /workspace/fabric-setup
+cd /workspace/fabric-setup
 
-# Asegura que el directorio fabric-samples esté vacío para evitar conflictos
-if [ -d "fabric-samples" ]; then
-    rm -rf fabric-samples
+if [ ! -d "fabric-samples" ]; then
+  git clone https://github.com/hyperledger/fabric-samples.git
 fi
 
-# Descarga el script de instalación oficial
-curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh
+cd fabric-samples
+
+# Descargar install-fabric.sh usando wget (más fiable en Alpine)
+wget -q -O install-fabric.sh https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh
 chmod +x install-fabric.sh
 
-# Ejecuta el script para descargar todo lo necesario
-./install-fabric.sh -f 2.5.12 -c 1.5.15 binary docker samples
+# Ejecutar la instalación (binary + docker) con versiones si no están ya presentes
+./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker
 
-# --- PASO 2: Levantar la red de prueba ---
-echo "--- Levantando la red de prueba de Fabric ---"
-cd fabric-samples/test-network
-
-# Exporta el PATH para que network.sh encuentre los binarios
-export PATH=$PWD/../bin:$PATH
-
-# Levanta la red
+echo "--- Levantando red de Fabric ---"
+cd test-network
+./network.sh down || true
 ./network.sh up -s
 
-echo "✅ La red de Hyperledger Fabric está lista.
+echo "--- Fabric lista ---"
+tail -f /dev/null

@@ -1,23 +1,32 @@
-FROM ubuntu:22.04
+FROM debian:bullseye
 
-# Instala las dependencias necesarias.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    bash \
+# Instalar dependencias
+RUN apt-get update && apt-get install -y \
     curl \
+    wget \
+    git \
+    bash \
     tar \
+    unzip \
+    jq \
+    apt-transport-https \
     ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+    gnupg \
+    lsb-release \
+    software-properties-common
 
-# Descarga y extrae los binarios de Fabric y Fabric CA a una carpeta temporal.
-RUN curl -sSL https://github.com/hyperledger/fabric/releases/download/v2.4.9/hyperledger-fabric-linux-amd64-2.4.9.tar.gz \
-    | tar -xz -C /tmp && \
-    curl -sSL https://github.com/hyperledger/fabric-ca/releases/download/v1.5.9/hyperledger-fabric-ca-linux-amd64-1.5.9.tar.gz \
-    | tar -xz -C /tmp
+# Instalar Docker CLI
+RUN mkdir -p /etc/apt/keyrings && \
+    curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg && \
+    echo \
+    "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian \
+    $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null && \
+    apt-get update && \
+    apt-get install -y docker-ce-cli
 
-# Mueve los binarios de la carpeta temporal a una carpeta en el PATH.
-RUN mv /tmp/bin/* /usr/local/bin/ && \
-    rm -rf /tmp/bin
+# Configurar directorio de trabajo
+WORKDIR /workspace
 
-# Verifica que los binarios se instalaron correctamente.
-RUN which peer && which orderer && which fabric-ca-client && \
-    peer version && orderer version && fabric-ca-client version && echo "✅ Fabric listo final"
+# Copiar script
+COPY .devcontainer/fabric/start-fabric.sh /workspace/.devcontainer/fabric/start-fabric.sh
+RUN chmod +x /workspace/.devcontainer/fabric/start-fabric.sh
