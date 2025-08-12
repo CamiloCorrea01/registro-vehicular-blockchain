@@ -10,7 +10,7 @@ services:
       context: .
       dockerfile: Dockerfile.ethereum
     ports:
-      - "8545:8545"
+      - "8546:8546"
     volumes:
       - ./blockchain/ethereum:/app/blockchain/ethereum
     networks:
@@ -40,14 +40,16 @@ services:
       - ethereum
       - fabric-setup
     volumes:
-      - .:/workspace
-      - ./fabric/test-network/organizations:/app/blockchain/fabric/organizations
+       - ./backend:/workspace/backend
+       - /workspace/backend/node_modules
+       - ./fabric/test-network/organizations:/app/blockchain/fabric/organizations
     ports:
       - "3001:3001"
     networks:
       - blockchain-network
-    entrypoint: ["/bin/bash", "/workspace/start-backend.sh"]
-    
+    entrypoint: ["/bin/bash", "/workspace/backend/start-backend.sh"]
+
+      
   frontend:
     build:
       context: .

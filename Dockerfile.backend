@@ -1,8 +1,8 @@
 # Usa una imagen base de Node.js con Alpine para un menor tamaño
-FROM node:20-alpine
+FROM node:20
 
-# Instala netcat y bash, que son necesarios para el script de inicio
-RUN apk update && apk add --no-cache bash netcat-openbsd
+# Instala netcat y bash. usa 'apt-get' en lugar de 'apk' para Debian.
+RUN apt-get update && apt-get install -y bash netcat-openbsd
 
 # Copia toda la carpeta del backend de tu proyecto local a la carpeta /app/backend en el contenedor
 COPY ./backend /app/backend
@@ -11,7 +11,7 @@ COPY ./backend /app/backend
 WORKDIR /app/backend
 
 # Instala las dependencias de Node.js
-RUN npm install
+RUN npm install --unsafe-perm
 
 # Expon el puerto de la aplicación
 EXPOSE 3000
