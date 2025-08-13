@@ -1,7 +1,8 @@
 # Usa una imagen base de Node.js con Alpine para un menor tamaño
 FROM node:20
 
-# Instala netcat y bash. usa 'apt-get' en lugar de 'apk' para Debian.
+# Instala 'bash' y 'netcat' para poder usar el comando `nc` en el script de inicio
+# 'apt-get' es el gestor de paquetes para las imágenes de Debian, que es la base de la imagen 'node:20'.
 RUN apt-get update && apt-get install -y bash netcat-openbsd
 
 # Copia toda la carpeta del backend de tu proyecto local a la carpeta /app/backend en el contenedor
@@ -13,7 +14,6 @@ WORKDIR /app/backend
 # Instala las dependencias de Node.js
 RUN npm install --unsafe-perm
 
-# Expon el puerto de la aplicación
-EXPOSE 3000
-
-# El ENTRYPOINT y el COMMAND se definen en docker-compose.yml para mayor flexibilidad
+# El puerto se define en 'docker-compose.yml', por lo que no es estrictamente necesario aquí.
+# Si lo dejas, asegúrate de que coincida con el puerto del 'docker-compose.yml'.
+EXPOSE 3001
