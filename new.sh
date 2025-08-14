@@ -1,64 +1,55 @@
 #!/bin/bash
 set -e
 
-# Versiones por defecto, puedes ajustarlas si es necesario.
-FABRIC_VERSION=${FABRIC_VERSION:-2.4.9}
-FABRIC_CA_VERSION=${FABRIC_CA_VERSION:-1.5.9}
+# 📌 Variables de versión
+export FABRIC_VERSION=2.5.5
+export FABRIC_CA_VERSION=1.5.9
 
-echo "--- Iniciando configuración de Fabric en entorno local ---"
+# 📌 Detectar carpeta fabric-samples automáticamente
+FABRIC_SAMPLES_DIR=$(find /home /workspaces $HOME -type d -name "fabric-samples" 2>/dev/null | head -n 1)
 
-# --- PASO 1: Limpieza de Hyperledger Fabric Samples ---
-# Esto garantiza que cualquier instalación anterior no interfiera.
-if [ -d "fabric-setup" ]; then
-    echo "Eliminando la carpeta 'fabric-setup' y sus contenidos para una instalación limpia..."
-    sudo rm -rf fabric-setup
+# 📌 Si no existe, descargarla en $HOME
+if [ -z "$FABRIC_SAMPLES_DIR" ]; then
+  FABRIC_SAMPLES_DIR="$HOME/fabric-samples"
+  echo "❌ No se encontró la carpeta fabric-samples. Descargando..."
+  curl -sSL https://bit.ly/2ysbOFE | bash -s -- $FABRIC_VERSION $FABRIC_CA_VERSION
 fi
 
-echo "Clonando el repositorio 'hyperledger/fabric-samples.git'..."
-mkdir -p fabric-setup
-git clone https://github.com/hyperledger/fabric-samples.git fabric-setup/fabric-samples
-echo "Clonación completa."
+NETWORK_DIR="$FABRIC_SAMPLES_DIR/test-network"
+CHAINCODE_DIR="$FABRIC_SAMPLES_DIR/asset-transfer-basic/chaincode-go"
 
-# --- PASO 2: Limpiar y descargar binarios de Fabric ---
-# Navegar a la carpeta de la red de prueba para ejecutar el comando de limpieza.
-echo "Navegando a la red de prueba para limpiar cualquier ejecución anterior..."
-cd fabric-setup/fabric-samples/test-network
-
-# Detener y eliminar contenedores y artefactos para una instalación limpia.
-# El comando 'down' también limpiará los archivos criptográficos.
-./network.sh down || true
-
-# Volver a la carpeta principal de 'fabric-samples' para la instalación.
-echo "Navegando a la carpeta de Fabric Samples para la instalación de binarios..."
-cd ..
-
-# Descargar el script de instalación si no existe.
-if [ ! -f "install-fabric.sh" ]; then
-    echo "Descargando script de instalación de Fabric..."
-    curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh && chmod +x install-fabric.sh
+# 📌 Verificar rutas
+if [ ! -d "$NETWORK_DIR" ]; then
+  echo "❌ No se encontró test-network en $NETWORK_DIR"
+  exit 1
+fi
+if [ ! -d "$CHAINCODE_DIR" ]; then
+  echo "❌ No se encontró chaincode-go en $CHAINCODE_DIR"
+  exit 1
 fi
 
-# Ejecutar la instalación de los binarios.
-echo "Ejecutando la instalación de binarios de Fabric y Fabric-CA (versiones: ${FABRIC_VERSION} y ${FABRIC_CA_VERSION})..."
-./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary || true
+cd "$NETWORK_DIR"
 
-# --- PASO 3: Levantar la red de Fabric y crear el canal ---
-echo "Navegando a la red de prueba para levantarla..."
-cd test-network
+# 📌 Limpiar red previa
+echo "🧹 Eliminando red anterior..."
+./network.sh down
 
-echo "Levantando la red Fabric y creando el canal..."
-./network.sh up createChannel -ca
+# 📌 Instalar binarios e imágenes correctas
+echo "⬇️ Instalando binarios e imágenes Fabric $FABRIC_VERSION..."
+../install-fabric.sh binary docker
 
-# --- PASO 4: Desplegar los chaincodes ---
-echo "Desplegando el contrato básico 'basic'..."
-./network.sh deployCC -ccn basic -ccp ../asset-transfer-basic/chaincode-go -ccv 1.0 -ccs 1 -ccw true
+# 📌 Levantar red y crear canal
+echo "🚀 Levantando red Fabric y creando canal..."
+./network.sh up createChannel -c mychannel -ca
 
-echo "Ejecutando el script de despliegue del contrato 'propietarioPrivate'..."
-# La ruta se asume desde el directorio 'test-network'
-cd ../../blockchain/fabric/chaincode/propietarioPrivate
-bash -x deploy_chaincode.sh
+# 📌 Desplegar chaincode básico (fix VCS Go)
+echo "📦 Desplegando chaincode básico..."
+export GOFLAGS="-buildvcs=false"
+./network.sh deployCC -ccn basic -ccp "$CHAINCODE_DIR" -ccl go
 
-# --- PASO 5: Verificación y finalización ---
-echo "Verificando contenedores de Docker de Fabric:"
-docker ps -a
-echo "--- Configuración y despliegue de Fabric completado ---"
+# 📌 Verificar canales
+echo "✅ Verificando canales en peer0.org1..."
+docker exec peer0.org1.example.com peer channel list
+
+echo "🎯 Red Fabric lista en canal 'mychannel'."
+echo "👉 Para interactuar: docker exec -it cli bash"

@@ -1,5 +1,3 @@
-# La versión ya no es necesaria en las versiones modernas de Docker Compose
-# y se omite para evitar advertencias.
 networks:
   blockchain-network:
 
@@ -9,10 +7,8 @@ services:
       context: .
       dockerfile: Dockerfile.ethereum
     ports:
-      # Puerto expuesto para acceder a la red Ethereum fuera del contenedor.
       - "8546:8546"
     volumes:
-      # Monta el volumen para que el contenedor pueda leer y escribir datos.
       - ./blockchain/ethereum:/app/blockchain/ethereum
     networks:
       - blockchain-network
@@ -24,13 +20,17 @@ services:
     container_name: fabric-setup
     working_dir: /workspace
     volumes:
-      # Monta el volumen para que el contenedor de Fabric pueda leer y escribir datos.
       - .:/workspace
       - /var/run/docker.sock:/var/run/docker.sock
-    # Cambiamos el entrypoint para que ejecute el script desde la ruta correcta y le dé permisos.
     entrypoint: ["/bin/bash", "/workspace/.devcontainer/fabric/start-fabric.sh"]
     networks:
       - blockchain-network
+    healthcheck:
+      test: ["CMD", "docker", "exec", "cli", "peer", "channel", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
 
   backend:
     build:
@@ -38,24 +38,18 @@ services:
       dockerfile: Dockerfile.backend
     env_file:
       - ./backend/.env
-    # 'depends_on' solo garantiza que el contenedor se inicie, no que el servicio esté listo.
-    # El script 'start-backend.sh' manejará la espera real.
     depends_on:
-      - ethereum
-      - fabric-setup
+      ethereum:
+        condition: service_started
+      fabric-setup:
+        condition: service_healthy
     volumes:
-      # Montamos el volumen del backend y también el de las organizaciones de Fabric
-      # para que el script de inicio pueda acceder a los archivos de claves.
       - ./backend:/workspace/backend
-      # El volumen para 'node_modules' no es necesario si se instalan dentro del contenedor
-      # y puede causar problemas. Lo comentamos.
-      # - /workspace/backend/node_modules
       - ./fabric-samples/test-network/organizations:/app/blockchain/fabric/organizations
     ports:
       - "3001:3001"
     networks:
       - blockchain-network
-    # El 'entrypoint' ejecuta el script corregido que implementa la lógica de espera.
     entrypoint: ["/bin/bash", "/workspace/backend/start-backend.sh"]
 
   frontend:
