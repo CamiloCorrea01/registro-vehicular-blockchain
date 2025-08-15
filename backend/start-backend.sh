@@ -1,55 +1,63 @@
 #!/bin/bash
-
-# Aborta inmediatamente si un comando falla.
 set -e
+set -o pipefail
 
-# --- PASO 1: Esperar a que los servicios de blockchain estén disponibles ---
+echo "🚀 Iniciando backend..."
 
-# Esperar a que Ethereum esté listo en el puerto 8545 (del servicio 'ethereum')
-# Se corrige el puerto de espera a 8545 para que coincida con la configuración de Hardhat.
-echo "Esperando a que Ethereum esté listo en el puerto 8545..."
-until nc -z ethereum 8545; do
+# --- PASO 1: Esperar a que Ethereum esté listo ---
+ETHEREUM_HOST="ethereum"
+ETHEREUM_PORT=8545
+
+echo "⏳ Esperando a que Ethereum esté listo en $ETHEREUM_HOST:$ETHEREUM_PORT..."
+until nc -z $ETHEREUM_HOST $ETHEREUM_PORT; do
     echo "Ethereum no está disponible, reintentando..."
     sleep 2
 done
-echo "Ethereum está listo."
+echo "✅ Ethereum está listo."
 
-# Esperar a que Fabric esté disponible en el puerto 7051 (del servicio 'fabric-setup')
-echo "Esperando a que Fabric esté listo..."
-until nc -z fabric-setup 7054; do
-    echo "Fabric no está disponible, reintentando..."
-    sleep 2
+# --- PASO 2: Esperar a que Fabric CA esté healthy ---
+FABRIC_CA_CONTAINERS=("registro-vehicular-blockchain-ca_org1-1" "registro-vehicular-blockchain-ca_org2-1" "registro-vehicular-blockchain-ca_orderer-1")
+
+echo "⏳ Esperando a que los contenedores de Fabric CA estén saludables..."
+for CA in "${FABRIC_CA_CONTAINERS[@]}"; do
+    until [ "$(docker inspect -f '{{.State.Health.Status}}' $CA 2>/dev/null)" == "healthy" ]; do
+        echo "Contenedor $CA aún no está healthy, esperando..."
+        sleep 2
+    done
+    echo "✅ $CA está healthy"
 done
-echo "Fabric está listo."
 
-# --- PASO 2: Esperar a que los archivos de configuración se generen ---
+# --- PASO 3: Esperar a que los archivos de configuración de Fabric estén listos ---
+FABRIC_KEY_FILE="/app/blockchain/fabric/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/keystore/admin_key.pem"
 
-# El script esperará activamente a que existan los archivos de claves antes de continuar.
-echo "Esperando los archivos de configuración de Ethereum..."
-until [ -f "/app/blockchain/ethereum/private_key.txt" ] && [ -f "/app/blockchain/ethereum/contract_address.txt" ]; do
-    echo "Archivos de configuración de Ethereum no encontrados, reintentando..."
-    sleep 2
-done
-echo "Archivos de configuración de Ethereum encontrados."
-
-# Esperamos que los archivos de Fabric se generen en la ruta correcta.
-echo "Esperando los archivos de configuración de Fabric..."
-until [ -f "/app/blockchain/fabric/organizations/peer/admin_key.pem" ]; do
+echo "⏳ Esperando a que los archivos de configuración de Fabric estén listos..."
+until [ -f "$FABRIC_KEY_FILE" ]; do
     echo "Archivos de configuración de Fabric no encontrados, reintentando..."
     sleep 2
 done
-echo "Archivos de configuración de Fabric encontrados."
+echo "✅ Archivos de configuración de Fabric encontrados."
 
-# --- PASO 3: Cargar las variables de entorno desde los archivos ---
+# --- PASO 4: Esperar a que los archivos de configuración de Ethereum estén listos ---
+ETH_PRIVATE_KEY_FILE="/app/blockchain/ethereum/private_key.txt"
+ETH_CONTRACT_ADDR_FILE="/app/blockchain/ethereum/contract_address.txt"
 
-echo "Cargando claves y direcciones desde los archivos..."
-export ETHEREUM_PRIVATE_KEY=$(cat /app/blockchain/ethereum/private_key.txt)
-export ETHEREUM_CONTRACT_ADDRESS=$(cat /app/blockchain/ethereum/contract_address.txt)
+echo "⏳ Esperando a que los archivos de configuración de Ethereum estén listos..."
+until [ -f "$ETH_PRIVATE_KEY_FILE" ] && [ -f "$ETH_CONTRACT_ADDR_FILE" ]; do
+    echo "Archivos de configuración de Ethereum no encontrados, reintentando..."
+    sleep 2
+done
+echo "✅ Archivos de configuración de Ethereum encontrados."
 
-echo "Clave privada de Ethereum obtenida: $ETHEREUM_PRIVATE_KEY"
-echo "Dirección del contrato de Ethereum obtenida: $ETHEREUM_CONTRACT_ADDRESS"
+# --- PASO 5: Cargar variables de entorno ---
+export ETHEREUM_PRIVATE_KEY=$(cat $ETH_PRIVATE_KEY_FILE)
+export ETHEREUM_CONTRACT_ADDRESS=$(cat $ETH_CONTRACT_ADDR_FILE)
 
-# --- PASO 4: Instalar dependencias e iniciar el backend ---
+echo "🔑 Clave privada de Ethereum: $ETHEREUM_PRIVATE_KEY"
+echo "📜 Dirección del contrato de Ethereum: $ETHEREUM_CONTRACT_ADDRESS"
 
-echo "Iniciando aplicación backend..."
+# --- PASO 6: Instalar dependencias y levantar backend ---
+echo "📦 Instalando dependencias de backend (si es necesario)..."
+npm install
+
+echo "⚡ Iniciando backend..."
 exec npm start

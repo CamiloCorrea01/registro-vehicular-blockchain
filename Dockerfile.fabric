@@ -1,8 +1,6 @@
-# Usamos una imagen base con Debian, que es la base de las imágenes de Node.js,
-# para asegurar que las dependencias sean compatibles.
 FROM debian:bullseye
 
-# Instalar dependencias necesarias para Hyperledger Fabric.
+# Instalar dependencias necesarias para Hyperledger Fabric y herramientas básicas
 RUN apt-get update && apt-get install -y \
     curl \
     wget \
@@ -15,24 +13,23 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     gnupg \
     lsb-release \
-    software-properties-common
+    software-properties-common \
+    netcat \
+    sudo \
+    iproute2 \
+    && rm -rf /var/lib/apt/lists/*
 
-# Instalar Docker CLI dentro del contenedor para que los scripts de Fabric puedan
-# gestionar los contenedores de la red.
+# Instalar Docker CLI dentro del contenedor
 RUN mkdir -p /etc/apt/keyrings && \
     curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg && \
-    echo \
-    "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian \
-    $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" \
+        | tee /etc/apt/sources.list.d/docker.list > /dev/null && \
     apt-get update && \
     apt-get install -y docker-ce-cli
 
-# Configurar directorio de trabajo.
+# Configurar directorio de trabajo
 WORKDIR /workspace
 
-# Copiar el script de inicio y darle permisos de ejecución.
+# Copiar el script de inicio y darle permisos de ejecución
 COPY .devcontainer/fabric/start-fabric.sh /workspace/.devcontainer/fabric/start-fabric.sh
 RUN chmod +x /workspace/.devcontainer/fabric/start-fabric.sh
-
-# El comando por defecto se define en docker-compose.yml.
-# Dejamos este Dockerfile simple y limpio para la construcción de la imagen.

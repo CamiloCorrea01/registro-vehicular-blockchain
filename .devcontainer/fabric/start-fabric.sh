@@ -1,7 +1,7 @@
 #!/bin/bash
-set -ex # La 'x' hace que bash imprima cada comando antes de ejecutarlo. Esto es CRUCIAL para la depuración.
+set -ex
 
-# Definición de variables
+# --- VARIABLES ---
 FABRIC_VERSION=${FABRIC_VERSION:-2.4.9}
 FABRIC_CA_VERSION=${FABRIC_CA_VERSION:-1.5.9}
 FABRIC_SAMPLES_DIR="/workspace/fabric-samples"
@@ -9,105 +9,78 @@ CUSTOM_CHAINCODE_DIR="/workspace/blockchain/fabric/chaincode/propietarioPrivate"
 
 echo "--- Iniciando configuración de Fabric dentro de Docker ---"
 
-# --- PASO 1: Limpieza de la Red de Prueba y Docker ---
-echo "✅ Iniciando fase de limpieza."
-
-echo "Verificando si la carpeta de 'fabric-samples' existe para su eliminación..."
+# --- PASO 1: Limpieza de la red y directorios ---
+echo "✅ Limpieza inicial"
 if [ -d "$FABRIC_SAMPLES_DIR" ]; then
-    echo "-> Se encontró el directorio '$FABRIC_SAMPLES_DIR'. Procediendo a eliminarlo."
+    echo "-> Eliminando '$FABRIC_SAMPLES_DIR'"
     rm -rf "$FABRIC_SAMPLES_DIR"
-    echo "-> Directorio 'fabric-samples' eliminado."
-else
-    echo "-> El directorio '$FABRIC_SAMPLES_DIR' no existe. Saltando la eliminación."
 fi
 
-echo "✅ Limpieza de directorios completada."
+# --- PASO 2: Clonar fabric-samples y descargar binarios ---
+echo "✅ Clonando fabric-samples..."
+git clone https://github.com/hyperledger/fabric-samples.git "$FABRIC_SAMPLES_DIR"
+cd "$FABRIC_SAMPLES_DIR"
 
-# --- PASO 2: Clonación y Descarga de Hyperledger Fabric Samples ---
-echo "✅ Iniciando clonación del repositorio de 'fabric-samples'."
-if ! git clone https://github.com/hyperledger/fabric-samples.git "$FABRIC_SAMPLES_DIR"; then
-    echo "--- ERROR: Fallo al clonar el repositorio de 'fabric-samples'. Revisa tu conexión a Internet o el URL del repositorio. ---"
-    exit 1
-fi
-echo "✅ Clonación completa."
-
-echo "✅ Navegando al directorio de 'fabric-samples' para descargar binarios."
-if ! cd "$FABRIC_SAMPLES_DIR"; then
-    echo "--- ERROR: No se pudo cambiar al directorio '$FABRIC_SAMPLES_DIR'. El script se detiene. ---"
-    exit 1
-fi
-
-echo "✅ Descargando el script de instalación de Fabric si es necesario."
 if [ ! -f "install-fabric.sh" ]; then
-    echo "-> El script no existe. Descargándolo ahora."
     curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh
     chmod +x install-fabric.sh
-    echo "-> Script de instalación descargado y permisos actualizados."
 fi
 
-echo "✅ Ejecutando la instalación de binarios y Docker (versiones: ${FABRIC_VERSION} y ${FABRIC_CA_VERSION})."
-if ! ./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker; then
-    echo "--- ERROR: Fallo en la descarga e instalación de binarios y Docker. Revisa los logs de 'install-fabric.sh' para más detalles. ---"
-    exit 1
-fi
-echo "✅ Binarios de Fabric y imágenes de Docker descargadas."
+echo "✅ Instalando binarios de Fabric..."
+./install-fabric.sh -f ${FABRIC_VERSION} -c ${FABRIC_CA_VERSION} binary docker
 
-# --- PASO 3: Levantar la red de Fabric y crear el canal ---
-echo "✅ Navegando a la red de prueba para levantarla."
-if ! cd "$FABRIC_SAMPLES_DIR/test-network"; then
-    echo "--- ERROR: No se pudo cambiar al directorio 'test-network'. El script se detiene. ---"
-    exit 1
-fi
+# --- PASO 3: Esperar que los CAs estén listos (detectando nombres reales de contenedor) ---
 
-echo "✅ Limpiando cualquier red Fabric previa (network.sh down)."
-./network.sh down || true
+# Definir máximo de reintentos
+MAX_RETRIES=50
+RETRIES=0
 
-echo "✅ Levantando la red Fabric y creando el canal 'mychannel'."
-if ! ./network.sh up createChannel -ca -i; then
-    echo "--- ERROR: Fallo al levantar la red de Fabric. Revisa los logs detalladamente para más información. ---"
-    exit 1
-fi
-echo "✅ La red de Fabric y el canal 'mychannel' se han levantado exitosamente."
+for CA in "${CA_SERVICES[@]}"; do
+    CONTAINER_NAME=$(docker ps --format '{{.Names}}' | grep "$CA")
+    echo "⏳ Esperando que $CONTAINER_NAME esté listo en el puerto $CA_PORT..."
 
-# --- NUEVO: Esperar a que Fabric esté operativo ---
-echo "⏳ Esperando a que Fabric esté listo para recibir conexiones..."
-MAX_RETRIES=20
-RETRY_COUNT=0
-until docker exec cli peer channel list &>/dev/null; do
-    sleep 3
-    RETRY_COUNT=$((RETRY_COUNT+1))
-    echo "Intento $RETRY_COUNT de $MAX_RETRIES..."
-    if [ "$RETRY_COUNT" -ge "$MAX_RETRIES" ]; then
-        echo "❌ Fabric no se levantó a tiempo."
-        docker logs peer0.org1.example.com
+    until docker exec "$CONTAINER_NAME" bash -c "nc -z localhost $CA_PORT" || [ $RETRIES -ge $MAX_RETRIES ]; do
+        RETRIES=$((RETRIES+1))
+        sleep 2
+    done
+
+    if [ $RETRIES -ge $MAX_RETRIES ]; then
+        echo "❌ El CA $CONTAINER_NAME no respondió en el puerto $CA_PORT"
         exit 1
     fi
+
+    echo "✅ $CONTAINER_NAME listo en el puerto $CA_PORT"
 done
-echo "✅ Fabric está operativo."
 
-# --- PASO 4: Desplegar los chaincodes ---
-echo "✅ Desplegando el contrato básico 'basic'."
-if ! ./network.sh deployCC -ccn basic -ccp ../asset-transfer-basic/chaincode-go -ccv 1.0 -ccs 1 -ccw true; then
-    echo "--- ERROR: Fallo al desplegar el chaincode 'basic'. Revisa los logs. ---"
-    exit 1
-fi
-echo "✅ Chaincode 'basic' desplegado exitosamente."
 
-echo "✅ Ejecutando el script de despliegue del contrato 'propietarioPrivate'."
+# --- PASO 4: Levantar red de prueba y crear canal ---
+cd "$FABRIC_SAMPLES_DIR/test-network"
+./network.sh down || true
+./network.sh up createChannel -ca -i
+
+# --- PASO 5: Desplegar chaincode en modo CCAAS ---
+echo "✅ Desplegando chaincode 'propietarioPrivate' en modo CCAAS..."
 if [ -d "$CUSTOM_CHAINCODE_DIR" ]; then
-    if ! cd "$CUSTOM_CHAINCODE_DIR"; then
-        echo "--- ERROR: No se pudo cambiar al directorio '$CUSTOM_CHAINCODE_DIR'. El script se detiene. ---"
-        exit 1
-    fi
-    bash -x deploy_chaincode.sh
+    ./network.sh deployCCAAS -ccn propietarioPrivate -ccp ../blockchain/fabric/chaincode/propietarioPrivate
 else
-    echo "--- ADVERTENCIA: El directorio del chaincode personalizado no existe ($CUSTOM_CHAINCODE_DIR). Saltando el despliegue. ---"
+    echo "--- ADVERTENCIA: No se encontró '$CUSTOM_CHAINCODE_DIR'. Saltando despliegue. ---"
 fi
 
-# --- PASO 5: Verificación y finalización ---
-echo "✅ Verificando contenedores de Docker de Fabric:"
-docker ps -a
-echo "✅ --- Configuración y despliegue de Fabric completado exitosamente ---"
+# --- PASO 6: Esperar que el chaincode esté listo ---
+CHAINCODE_CONTAINER=$(docker ps --format '{{.Names}}' | grep propietarioPrivate || true)
+if [ -n "$CHAINCODE_CONTAINER" ]; then
+    echo "⏳ Esperando que el chaincode $CHAINCODE_CONTAINER esté listo..."
+    until docker exec "$CHAINCODE_CONTAINER" ls /chaincode.jar &>/dev/null; do
+        sleep 2
+    done
+    echo "✅ Chaincode listo"
+else
+    echo "⚠️ No se detectó contenedor de chaincode. Verifica el despliegue CCAAS"
+fi
 
-# Mantener el contenedor activo.
+# --- PASO 7: Mostrar contenedores Docker ---
+echo "✅ Contenedores de Fabric:"
+docker ps -a
+
+# Mantener contenedor activo para debugging (opcional)
 tail -f /dev/null
