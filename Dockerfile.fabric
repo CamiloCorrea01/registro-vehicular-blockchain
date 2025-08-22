@@ -1,35 +1,21 @@
-FROM debian:bullseye
+FROM ubuntu:20.04
 
-# Instalar dependencias necesarias para Hyperledger Fabric y herramientas básicas
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Dependencias básicas
 RUN apt-get update && apt-get install -y \
-    curl \
-    wget \
-    git \
-    bash \
-    tar \
-    unzip \
-    jq \
-    apt-transport-https \
-    ca-certificates \
-    gnupg \
-    lsb-release \
-    software-properties-common \
-    netcat \
-    sudo \
-    iproute2 \
-    && rm -rf /var/lib/apt/lists/*
+    curl wget git unzip jq vim \
+    apt-transport-https ca-certificates software-properties-common lsb-release \
+    iputils-ping net-tools gnupg \
+ && rm -rf /var/lib/apt/lists/*
 
-# Instalar Docker CLI dentro del contenedor
-RUN mkdir -p /etc/apt/keyrings && \
-    curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg && \
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" \
-        | tee /etc/apt/sources.list.d/docker.list > /dev/null && \
-    apt-get update && \
-    apt-get install -y docker-ce-cli
+# Instalar docker CLI desde repos oficiales
+RUN curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add - && \
+    add-apt-repository \
+      "deb [arch=amd64] https://download.docker.com/linux/ubuntu focal stable" && \
+    apt-get update && apt-get install -y docker-ce-cli docker-compose-plugin && \
+    rm -rf /var/lib/apt/lists/*
 
-# Configurar directorio de trabajo
-WORKDIR /workspace
+WORKDIR /workspace/registro-vehicular-blockchain
 
-# Copiar el script de inicio y darle permisos de ejecución
-COPY .devcontainer/fabric/start-fabric.sh /workspace/.devcontainer/fabric/start-fabric.sh
-RUN chmod +x /workspace/.devcontainer/fabric/start-fabric.sh
+CMD ["/bin/bash"]
