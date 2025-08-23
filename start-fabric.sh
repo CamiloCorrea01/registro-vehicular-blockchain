@@ -1,9 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-# ================================
-# Config
-# ================================
 FABRIC_VERSION="${FABRIC_VERSION:-2.5.13}"
 FABRIC_CA_VERSION="${CA_VERSION:-1.5.9}"
 INSTALL_SCRIPT_URL="https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh"
@@ -19,17 +16,17 @@ GENESIS_BLOCK="$FABRIC_HOME/genesis.block"
 echo "🚀 Preparando generación de certificados y genesis para Fabric"
 
 # ================================
-# Usar archivos custom siempre
+# Usar archivos custom
 # ================================
 if [ -f "$PWD/fabric-custom/configtx.yaml" ]; then
     echo "📄 Usando configtx.yaml personalizado..."
     mkdir -p "$CONFIGTX_DIR"
-    cat "$PWD/fabric-custom/configtx.yaml" > "$CONFIGTX_FILE"
+    cp "$PWD/fabric-custom/configtx.yaml" "$CONFIGTX_FILE"
 fi
 
 if [ -f "$PWD/fabric-custom/crypto-config.yaml" ]; then
     echo "📄 Usando crypto-config.yaml personalizado..."
-    cat "$PWD/fabric-custom/crypto-config.yaml" > "$CRYPTO_CONFIG_FILE"
+    cp "$PWD/fabric-custom/crypto-config.yaml" "$CRYPTO_CONFIG_FILE"
 fi
 
 # ================================
@@ -41,10 +38,9 @@ sudo rm -f "$GENESIS_BLOCK" || true
 mkdir -p "$FABRIC_HOME" "$CONFIGTX_DIR"
 
 # ================================
-# Binarios
+# Descargar binarios
 # ================================
 cd "$FABRIC_HOME"
-
 if [ ! -f "$FABRIC_BIN_DIR/cryptogen" ] || [ ! -f "$FABRIC_BIN_DIR/configtxgen" ]; then
     echo "⬇️ Descargando binarios de Fabric..."
     curl -sSLO "$INSTALL_SCRIPT_URL"
@@ -52,11 +48,10 @@ if [ ! -f "$FABRIC_BIN_DIR/cryptogen" ] || [ ! -f "$FABRIC_BIN_DIR/configtxgen" 
     ./install-fabric.sh --fabric-version "${FABRIC_VERSION}" --ca-version "${FABRIC_CA_VERSION}" binary
     rm -f install-fabric.sh
 fi
-
 export PATH="$FABRIC_BIN_DIR:$PATH"
 
 # ================================
-# Generar MSP
+# Generar certificados
 # ================================
 echo "🔐 Generando certificados (cryptogen)..."
 cryptogen generate --config="$CRYPTO_CONFIG_FILE" --output="$CRYPTO_DIR"
@@ -68,5 +63,14 @@ echo "📦 Generando genesis.block (configtxgen)..."
 export FABRIC_CFG_PATH="$CONFIGTX_DIR"
 configtxgen -profile TwoOrgsOrdererGenesis -channelID system-channel -outputBlock "$GENESIS_BLOCK"
 
-echo "✅ MSP en: $CRYPTO_DIR"
+# ================================
+# Copiar TLS a fabric-custom
+# ================================
+echo "📂 Copiando certificados TLS a fabric-custom..."
+mkdir -p fabric-custom/orderer/tls fabric-custom/peer0/tls
+cp "$CRYPTO_DIR/ordererOrganizations/example.com/orderers/orderer.example.com/tls/"* fabric-custom/orderer/tls/
+cp "$CRYPTO_DIR/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/"* fabric-custom/peer0/tls/
+
+echo "✅ MSP generado en: $CRYPTO_DIR"
 echo "✅ Genesis en: $GENESIS_BLOCK"
+echo "✅ TLS copiado en: fabric-custom/"
