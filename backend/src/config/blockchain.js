@@ -64,7 +64,7 @@ const connectFabric = async () => {
             throw new Error("Las librerías de Fabric no están disponibles para la conexión real.");
         }
 
-        const ccpPath = path.resolve(__dirname, '../../blockchain/fabric/test-network/organizations/peerOrganizations/org1.example.com/connection-org1.json');
+        const ccpPath = process.env.FABRIC_CONNECTION_PROFILE_PATH;
         const ccp = JSON.parse(fs.readFileSync(ccpPath, 'utf8'));
 
         const walletPath = path.join(__dirname, '../../', process.env.FABRIC_WALLET_PATH);
@@ -80,7 +80,7 @@ const connectFabric = async () => {
         await fabricGatewayReal.connect(ccp, {
             wallet,
             identity: process.env.FABRIC_USER_ID,
-            discovery: { enabled: true, asLocalhost: true }
+            discovery: { enabled: true, asLocalhost: false }
         });
 
         fabricNetworkReal = await fabricGatewayReal.getNetwork(process.env.FABRIC_CHANNEL_NAME);
