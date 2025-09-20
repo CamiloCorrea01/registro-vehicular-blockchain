@@ -80,7 +80,7 @@ const connectFabric = async () => {
         await fabricGatewayReal.connect(ccp, {
             wallet,
             identity: process.env.FABRIC_USER_ID,
-            discovery: { enabled: true, asLocalhost: false }
+            discovery: { enabled: true, asLocalhost: true }
         });
 
         fabricNetworkReal = await fabricGatewayReal.getNetwork(process.env.FABRIC_CHANNEL_NAME);
