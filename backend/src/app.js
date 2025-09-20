@@ -17,6 +17,8 @@ app.use(express.json());
 const allowedOrigins = [
   'http://localhost:5173',
   'http://frontend:5173',
+  'https://5173-cs-926331309398-default.cs-us-east1-vpcf.cloudshell.dev',
+  'https://4000-cs-926331309398-default.cs-us-east1-vpcf.cloudshell.dev',
   process.env.FRONTEND_URL,
 ].filter(Boolean); // Elimina valores undefined/null
 
@@ -32,7 +34,7 @@ app.use(cors({
 }));
 
 // === Documentación Swagger ===
-const swaggerPath = path.join(__dirname, 'swagger-spec.yaml');
+const swaggerPath = path.join(__dirname, '../swagger-spec.yaml');
 
 if (fs.existsSync(swaggerPath)) {
   const swaggerDocument = YAML.load(swaggerPath);
