@@ -81,6 +81,38 @@ func (s *PropietarioPrivateContract) LeerPropietarioPrivado(ctx contractapi.Tran
 	return &propietario, nil
 }
 
+// ActualizarPropietarioPrivado actualiza la cédula del propietario de un vehículo (VIN)
+func (s *PropietarioPrivateContract) ActualizarPropietarioPrivado(ctx contractapi.TransactionContextInterface, vin string, nuevaCedula string) error {
+	if vin == "" {
+		return fmt.Errorf("El VIN no puede estar vacío")
+	}
+	if nuevaCedula == "" {
+		return fmt.Errorf("La nueva cédula del propietario no puede estar vacía")
+	}
+
+	// Verificar que ya exista un propietario para ese VIN
+	propietarioJSON, err := ctx.GetStub().GetState(vin)
+	if err != nil {
+		return fmt.Errorf("fallo al leer del estado del mundo: %v", err)
+	}
+	if propietarioJSON == nil {
+		return fmt.Errorf("no existe un propietario registrado para el VIN %s", vin)
+	}
+
+	// Sobrescribir con la nueva cédula
+	propietario := PropietarioPrivate{
+		VIN:              vin,
+		CedulaPropietario: nuevaCedula,
+	}
+	updatedJSON, err := json.Marshal(propietario)
+	if err != nil {
+		return fmt.Errorf("fallo al serializar los datos del propietario: %v", err)
+	}
+
+	return ctx.GetStub().PutState(vin, updatedJSON)
+}
+
+
 func main() {
 	// Crear una nueva instancia del chaincode
 	chaincode, err := contractapi.NewChaincode(&PropietarioPrivateContract{})

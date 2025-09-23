@@ -8,7 +8,9 @@ FABRIC_VERSION=${FABRIC_VERSION:-2.4.9}
 FABRIC_CA_VERSION=${FABRIC_CA_VERSION:-1.5.9}
 INSTALL_SCRIPT_URL="https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh"
 
-WORK_DIR="$HOME/registro-vehicular-blockchain/fabric-setup"
+# Detectar la raíz del proyecto dinámicamente (donde está este script)
+PROJECT_ROOT="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+WORK_DIR="$PROJECT_ROOT/fabric-setup"
 FABRIC_SAMPLES_DIR="$WORK_DIR/fabric-samples"
 NETWORK_DIR="$FABRIC_SAMPLES_DIR/test-network"
 
@@ -32,8 +34,8 @@ cd "$NETWORK_DIR"
 ./network.sh up createChannel -c mychannel -ca
 
 # --- Paso 4: Desplegar tu chaincode propietarioPrivate ---
-CHAINCODE_DIR="$HOME/registro-vehicular-blockchain/blockchain/fabric/chaincode/propietarioPrivate"
-echo "📦 Desplegando chaincode propietarioPrivate..."
+CHAINCODE_DIR="$PROJECT_ROOT/blockchain/fabric/chaincode/propietarioPrivate"
+echo "📦 Desplegando chaincode propietarioPrivate desde: $CHAINCODE_DIR"
 
 rm -f "$CHAINCODE_DIR"/*.tar.gz || true
 ./network.sh deployCC -ccn propietario -ccp "$CHAINCODE_DIR" -ccl go
@@ -48,7 +50,7 @@ echo "============================"
 echo "🚀 Iniciando red Ethereum (Hardhat)"
 echo "============================"
 
-cd ~/registro-vehicular-blockchain/blockchain/ethereum
+cd "$PROJECT_ROOT/blockchain/ethereum"
 npm install
 
 # Arranca Hardhat en segundo plano
@@ -83,7 +85,7 @@ echo "============================"
 echo "⚙️  Actualizando archivo .env de backend"
 echo "============================"
 
-BACKEND_ENV=~/registro-vehicular-blockchain/backend/.env
+BACKEND_ENV="$PROJECT_ROOT/backend/.env"
 
 # Función para actualizar o añadir variables
 update_env_var() {

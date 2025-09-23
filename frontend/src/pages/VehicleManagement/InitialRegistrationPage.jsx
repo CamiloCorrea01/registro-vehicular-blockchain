@@ -8,6 +8,7 @@ const InitialRegistrationPage = () => {
     placa: '',
     marca: '',
     modelo: '',
+    linea: '', 
     color: '',
     propietarioCedula: '', 
     hashDocumento: '',     
@@ -47,12 +48,13 @@ const InitialRegistrationPage = () => {
     try {
       
       const payload = {
-        VIN: formData.VIN,
+        vin: formData.VIN,
         placa: formData.placa,
         marca: formData.marca,
         modelo: formData.modelo,
+        linea: formData.linea,
         color: formData.color,
-        propietarioCedula: formData.propietarioCedula,
+        cedulaPropietario: formData.propietarioCedula,
         hashDocumento: formData.hashDocumento,
         fechaEvento: formData.fechaEvento,
         soatVigente: formData.soatVigente,
@@ -69,6 +71,7 @@ const InitialRegistrationPage = () => {
         placa: '',
         marca: '',
         modelo: '',
+        linea:'',
         color: '',
         propietarioCedula: '',
         hashDocumento: '',
@@ -81,7 +84,7 @@ const InitialRegistrationPage = () => {
       });
     } catch (err) {
       console.error('Error registering vehicle:', err);
-      setError(err || 'Error al registrar el vehículo. Inténtalo de nuevo.');
+      setError(err.message || 'Error al registrar el vehículo...');
     } finally {
       setLoading(false);
     }
@@ -127,7 +130,7 @@ const InitialRegistrationPage = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="marca" className="block text-sm font-medium text-gray-700">Marca</label>
                 <input
@@ -146,6 +149,17 @@ const InitialRegistrationPage = () => {
                   name="modelo"
                   id="modelo"
                   value={formData.modelo}
+                  onChange={handleChange}
+                  className="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+              <div>
+                <label htmlFor="linea" className="block text-sm font-medium text-gray-700">Línea</label>
+                <input
+                  type="text"
+                  name="linea"
+                  id="linea"
+                  value={formData.linea}
                   onChange={handleChange}
                   className="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
                 />

@@ -14,17 +14,23 @@ const app = express();
 app.use(express.json());
 
 // CORS dinámico: permite origen local, desde contenedor o desde variable de entorno
+// === CORS dinámico ===
 const allowedOrigins = [
   'http://localhost:5173',
   'http://frontend:5173',
-  'https://5173-cs-926331309398-default.cs-us-east1-vpcf.cloudshell.dev',
-  'https://4000-cs-926331309398-default.cs-us-east1-vpcf.cloudshell.dev',
-  process.env.FRONTEND_URL,
-].filter(Boolean); // Elimina valores undefined/null
+  /\.github\.dev$/,    // cualquier Codespaces
+  /\.cloudshell\.dev$/ // cualquier Cloud Shell
+];
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin) return callback(null, true);
+
+    if (
+      allowedOrigins.some((o) =>
+        typeof o === 'string' ? o === origin : o.test(origin)
+      )
+    ) {
       callback(null, true);
     } else {
       callback(new Error(`No permitido por CORS: ${origin}`));
@@ -32,6 +38,7 @@ app.use(cors({
   },
   credentials: true,
 }));
+app.options('*', cors());
 
 // === Documentación Swagger ===
 const swaggerPath = path.join(__dirname, '../swagger-spec.yaml');

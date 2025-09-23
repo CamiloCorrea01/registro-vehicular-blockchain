@@ -43,79 +43,84 @@ const getVehicleHistory = async (req, res) => {
 // @desc    Registra la inscripción inicial de un vehículo
 // @route   POST /api/vehicles/initial-registration
 // @access  Private (Organismo de Tránsito)
+// @desc    Registra la inscripción inicial de un vehículo
+// @route   POST /api/vehicles/initial-registration
+// @access  Private (Organismo de Tránsito)
 const registerInitialVehicle = async (req, res) => {
-    // req.user viene del middleware 'protect'
-    if (req.user.role !== 'organismo_transito') {
-        return res.status(403).json({ message: 'Acceso denegado. Solo Organismo de Tránsito puede registrar vehículos.' });
+  if (req.user.role !== 'organismo_transito') {
+    return res.status(403).json({ message: 'Acceso denegado. Solo Organismo de Tránsito puede registrar vehículos.' });
+  }
+
+  const {
+    vin, placa, marca, modelo, linea, color,
+    cedulaPropietario, hashDocumento,
+    soatVigente, tecnomecanicaVigente, impuestosAlDia, prendasAlDia, multasPendientes
+  } = req.body;
+
+  if (!vin || !placa || !cedulaPropietario || !hashDocumento || !marca) {
+    return res.status(400).json({ message: 'Faltan campos obligatorios para la inscripción inicial.' });
+  }
+
+  try {
+    // 📌 Calcular hashes
+    const propietarioHash = generateKeccak256Hash(cedulaPropietario);
+    const responsableRegistroHash = generateKeccak256Hash(req.user.responsableId);
+
+    // 📌 Normalizar hash del documento
+    let documentoHash = hashDocumento;
+    if (!hashDocumento.startsWith("0x")) {
+      documentoHash = generateKeccak256Hash(hashDocumento);
     }
 
-    const {
-        vin, placa, marca, modelo, linea, color,
-        cedulaPropietario, hashDocumento, fechaEvento,
-        soatVigente, tecnomecanicaVigente, impuestosAlDia, prendasAlDia, multasPendientes
-    } = req.body;
+    // 📌 Usar fecha actual del sistema
+    const fechaEvento = Math.floor(Date.now() / 1000);
 
-    // Validaciones básicas de entrada
-    if (!vin || !placa || !cedulaPropietario || !hashDocumento || !fechaEvento || !marca) {
-        return res.status(400).json({ message: 'Faltan campos obligatorios para la inscripción inicial.' });
-    }
+    const estadoRegistro = "VALIDADO";
 
-    try {
-        const propietarioHash = generateKeccak256Hash(cedulaPropietario);
-        const responsableRegistroHash = generateKeccak256Hash(req.user.responsableId); // Usamos el responsableId del usuario autenticado
+    // 1. Registrar en Ethereum
+    const ethTxHash = await ethereumService.registrarEventoVehicular(
+      vin, placa, documentoHash, fechaEvento, propietarioHash,
+      soatVigente, tecnomecanicaVigente, impuestosAlDia, prendasAlDia, multasPendientes,
+      estadoRegistro, responsableRegistroHash, "INSCRIPCION_INICIAL",
+      marca, modelo, linea, color
+    );
 
-        const estadoRegistro = "VALIDADO"; // Para MVP, asumimos que siempre se valida
+    // 2. Registrar en Fabric
+    await fabricService.registrarPropietarioPrivado(vin, cedulaPropietario);
 
-        // 1. Registrar en Ethereum (blockchain pública)
-        const ethTxHash = await ethereumService.registrarEventoVehicular(
-            vin, placa, hashDocumento, fechaEvento, propietarioHash,
-            soatVigente, tecnomecanicaVigente, impuestosAlDia, prendasAlDia, multasPendientes,
-            estadoRegistro, responsableRegistroHash, "INSCRIPCION_INICIAL",
-            marca, modelo, linea, color
-        );
+    // 3. Guardar/actualizar en BD off-chain
+    await VehiculosIndex.findOneAndUpdate(
+      { vin },
+      {
+        $set: {
+          vin,
+          placa,
+          marca,
+          modelo,
+          linea,
+          color,
+          currentPropietarioHash: propietarioHash,
+          currentPropietarioCedula: cedulaPropietario
+        }
+      },
+      { upsert: true, new: true }
+    );
 
-        // 2. Registrar en Fabric (blockchain privada), solo si Ethereum fue exitoso
-        // Usamos registrarPropietarioPrivado para la inscripción inicial en Fabric
-        await fabricService.registrarPropietarioPrivado(vin, cedulaPropietario);
+    return res.status(201).json({
+      message: 'Vehículo registrado exitosamente con inscripción inicial.',
+      ethTxHash,
+      vin,
+      propietarioHash,
+      documentoHash
+    });
 
-        res.status(201).json({
-            message: 'Vehículo registrado exitosamente con inscripción inicial.',
-            ethTxHash,
-            vin,
-            propietarioHash
-        });
-
-        // 3. Crear/Actualizar el registro en la base de datos off-chain (VehiculosIndex)
-        // Esto es crucial para que getMyVehicles funcione eficientemente en el entorno real.
-        await VehiculosIndex.findOneAndUpdate(
-            { vin: vin }, // Buscar por VIN
-            {
-                $set: {
-                    vin: vin,
-                    placa: placa,
-                    marca: marca,
-                    modelo: modelo,
-                    linea: linea,
-                    color: color,
-                    currentPropietarioHash: propietarioHash,
-                    currentPropietarioCedula: cedulaPropietario // Guardamos la cédula real aquí
-                }
-            },
-            { upsert: true, new: true } // upsert: crea si no existe; new: devuelve el documento actualizado
-        );
-
-        res.status(201).json({
-            message: 'Vehículo registrado exitosamente con inscripción inicial.',
-            ethTxHash,
-            vin,
-            propietarioHash
-        });
-
-    } catch (error) {
-        console.error('Error al registrar inscripción inicial del vehículo:', error.message);
-        res.status(500).json({ message: `Error del servidor al registrar el vehículo: ${error.message}` });
-    }
+  } catch (error) {
+    console.error('Error al registrar inscripción inicial del vehículo:', error.message);
+    return res.status(500).json({ message: `Error del servidor al registrar el vehículo: ${error.message}` });
+  }
 };
+
+
 
 // @desc    Inicia una solicitud de traspaso por parte de un usuario (vendedor)
 // @route   POST /api/vehicles/transfer-request

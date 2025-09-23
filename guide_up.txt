@@ -1,0 +1,8 @@
+sudo chown -R $USER:$USER ~/registro-vehicular-blockchain/fabric-setup
+./network-start.sh
+cd backend
+npm install fabric-ca-client
+node enrollAdmin.js
+node registerUser.js
+node importNetworkAdmin.js
+npm start

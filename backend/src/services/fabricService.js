@@ -39,8 +39,7 @@ const actualizarPropietarioPrivado = async (vin, nuevaCedula) => {
         if (!contract) throw new Error('Chaincode de Fabric no inicializado.');
 
         // Envía la transacción al chaincode de Fabric
-        // Asume que la función en el chaincode se llama 'ActualizarPropietario'
-        const result = await contract.submitTransaction('ActualizarPropietario', vin, nuevaCedula);
+        const result = await contract.submitTransaction('ActualizarPropietarioPrivado', vin, nuevaCedula);
         console.log(`Propietario privado para VIN: ${vin} actualizado a ${nuevaCedula} en Fabric. Resultado: ${result.toString()}`);
         return result.toString();
     } catch (error) {
@@ -48,6 +47,7 @@ const actualizarPropietarioPrivado = async (vin, nuevaCedula) => {
         throw error;
     }
 };
+
 
 /**
  * Lee la información del propietario privado de un VIN desde el ledger de Fabric.
