@@ -1,4 +1,4 @@
-<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/43a0ac1b-f82f-4cdb-bd25-394195104123" /># Guía de inicio rápido para el proyecto de registro vehicular en Blockchain
+# Guía de inicio rápido para el proyecto de registro vehicular en Blockchain
 
 **Nota:** - Antes de hacer las operaciones la base de datos de mongo tiene que estar limpia de transacciones
           - Elimnar carpeta fabric de raiz y wallet de backend
@@ -8,18 +8,18 @@ Esta guía para configurar y ejecutar el proyecto de registro vehicular en block
 ---
 
 ### 1. Preparación y configuración inicial
-``` sudo chown -R $USER:$USER ~/registro-vehicular-blockchain/fabric-setup ```
+- ``` sudo chown -R $USER:$USER ~/registro-vehicular-blockchain/fabric-setup ```
 
-``` ./network-start.sh ```
+- ``` ./network-start.sh ```
 
 2. Configuración del Backend
 
-```cd backend```
-```npm install fabric-ca-client```
-```node enrollAdmin.js```
-```node registerUser.js```
-```node importNetworkAdmin.js```
-|npm start|
+- ```cd backend```
+- ```npm install fabric-ca-client```
+- ```node enrollAdmin.js```
+- ```node registerUser.js```
+- ```node importNetworkAdmin.js```
+- ```npm start```
 
 3. Consulta de datos en Blockchain
 3.1. Consultar el contrato desplegado en Ethereum
