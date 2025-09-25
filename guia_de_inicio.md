@@ -1,9 +1,9 @@
 # Guía de inicio rápido para el proyecto de registro vehicular en Blockchain
 
-**Nota:** 
-          - Antes de hacer las operaciones la base de datos de mongo tiene que estar limpia de transacciones
-          - Elimnar carpeta fabric de raiz y wallet de backend
-          - Usar archivo selenium para operaciones guardadas
+**Nota** 
+- Antes de hacer las operaciones la base de datos de mongo tiene que estar limpia de transacciones
+- Elimnar carpeta fabric de raiz y wallet de backend
+- Usar archivo selenium para operaciones guardadas
 
 Esta guía para configurar y ejecutar el proyecto de registro vehicular en blockchain. 
 ---
