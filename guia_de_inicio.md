@@ -25,27 +25,27 @@ Esta guía para configurar y ejecutar el proyecto de registro vehicular en block
 3.1. Consultar el contrato desplegado en Ethereum
 Nota: Al desplegar el contrato de nuevo, actualizar la nueva dirección del contrato en el código. Si no, simplemente cambiar el VIN a consultar.
 
-- Ejecutar el script para consulta de bloques por vin de ethereum con salida de formato bien especificada
+* Ejecutar el script para consulta de bloques por vin de ethereum con salida de formato bien especificada
 
-|cd backend/ethereum|
-|npx hardhat run scripts/query.js --network localhost|
+cd backend/ethereum|
+```npx hardhat run scripts/query.js --network localhost```
 
 3.2. Consultar bloques en Hyperledger Fabric
 
 
-|docker exec -it cli bash|
+```docker exec -it cli bash```
 
-- Una vez dentro del contenedor
+* Una vez dentro del contenedor
 
 
-|peer channel getinfo -c mychannel|
+```peer channel getinfo -c mychannel```
 
-- respuesta: "height":10 -> se refiere a la cantidad de bloques.
+* Respuesta: "height":10 -> se refiere a la cantidad de bloques.
 
-ver bloque especifico:
+###Ver bloque especifico:
 
-|peer channel fetch <#bloque> last.block -o orderer.example.com:7050 --ordererTLSHostnameOverride orderer.example.com -c mychannel --tls --cafile $ORDERER_CA|
+```peer channel fetch <#bloque> last.block -o orderer.example.com:7050 --ordererTLSHostnameOverride orderer.example.com -c mychannel --tls --cafile $ORDERER_CA```
 
-Ejemplo:
+*Ejemplo con el ultimo bloque:
 
-|peer channel fetch 9 last.block -o orderer.example.com:7050 --ordererTLSHostnameOverride orderer.example.com -c mychannel --tls --cafile $ORDERER_CA|
+```peer channel fetch 9 last.block -o orderer.example.com:7050 --ordererTLSHostnameOverride orderer.example.com -c mychannel --tls --cafile $ORDERER_CA```
