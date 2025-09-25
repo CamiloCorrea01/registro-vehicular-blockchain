@@ -1,0 +1,36 @@
+console.log(historial);
+const historial = await registro.obtenerInfoVehiculoYHistorial("VIN123");
+const registro = new ethers.Contract(contractAddress, abi, ethers.provider);
+const contractAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+const abi = require("../../backend/contracts/RegistroVehicularPublico.json").abi;
+cd 
+cd ..
+Headers
+help
+ex
+exit
+console.log(historial);
+// 3. Mostrar en consola
+const historial = await registro.obtenerInfoVehiculoYHistorial("VIN123");
+// 2. Consultar historial de un VIN
+const registro = await Registro.attach(contractAddress);
+const Registro = await ethers.getContractFactory("RegistroVehicular"); // usa el nombre real del contrato
+const contractAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3"; // el de tu deploy
+console.log(block)
+const block = await ethers.provider.getBlock(5) 
+console.log(receipt)
+const receipt = await ethers.provider.getTransactionReceipt("0xbc2b72e428e58c3fce11c3f1c3ebf73f9a6cc64dc28406abe444911f13c74efd")
+console.log(tx)
+const tx = await ethers.provider.getTransaction("0xbc2b72e428e58c3fce11c3f1c3ebf73f9a6cc64dc28406abe444911f13c74efd")
+console.log(block3)
+const block3 = await ethers.provider.getBlockWithTransactions(3)
+clear
+cls
+block.transactions
+// 3. Si quieres solo las transacciones
+console.log(block)
+// 2. Ve el objeto completo
+const block = await ethers.provider.getBlockWithTransactions("latest")
+(await ethers.provider.getBlock("latest")).transactions
+await ethers.provider.getBlock("latest")
+await ethers.provider.getBlockNumber() 

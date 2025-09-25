@@ -104,7 +104,7 @@ update_env_var "USE_BLOCKCHAIN_MOCKS" "false"
 update_env_var "ETHEREUM_CONTRACT_ADDRESS" "0x5FbDB2315678afecb367f032d93F642f64180aa3"
 update_env_var "ETHEREUM_NODE_URL" "http://localhost:8545"
 update_env_var "ETHEREUM_PRIVATE_KEY" "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
-update_env_var "FABRIC_GATEWAY_PEER_TLS_ROOT_CERT_PATH" "/home/correafuentes_cristian/registro-vehicular-blockchain/fabric-setup/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt"
+update_env_var "FABRIC_GATEWAY_PEER_TLS_ROOT_CERT_PATH=/workspaces/registro-vehicular-blockchain/fabric-setup/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt"
 update_env_var "FABRIC_CHAINCODE_NAME" "propietario"
 
 echo "✅ backend/.env actualizado con variables dinámicas de Ethereum y Fabric"
