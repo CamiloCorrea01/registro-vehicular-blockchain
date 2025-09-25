@@ -8,10 +8,8 @@ Esta guía para configurar y ejecutar el proyecto de registro vehicular en block
 ---
 
 ### 1. Preparación y configuración inicial
-|------------------------------------------------------------------------|
 | sudo chown -R $USER:$USER ~/registro-vehicular-blockchain/fabric-setup|
 | ./network-start.sh  |
-|------------------------------------------------------------------------|
 2. Configuración del Backend
 
 |cd backend|
