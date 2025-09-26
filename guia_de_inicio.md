@@ -28,7 +28,7 @@ Nota: Al desplegar el contrato de nuevo, actualizar la nueva dirección del cont
 
   *Ejecutar el script para consulta de bloques por vin de ethereum con salida de formato bien especificada
 
-- ```cd backend/ethereum```
+- ```cd blockchain/ethereum```
 - ```npx hardhat run scripts/query.js --network localhost```
 
 **3.2. Consultar bloques en Hyperledger Fabric**
