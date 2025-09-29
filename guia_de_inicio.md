@@ -3,6 +3,7 @@
 **Nota** 
 - Antes de hacer las operaciones la base de datos de mongo tiene que estar limpia de transacciones
 - Elimnar carpeta fabric de raiz y wallet de backend
+- Al levantar el proyecto en servidores externos o servicios web, validar y permitir el acceso publico a puertos para funcionamiento de la Dapp.
 - Usar archivo selenium para operaciones guardadas
 
 Esta guía para configurar y ejecutar el proyecto de registro vehicular en blockchain. 
@@ -22,6 +23,16 @@ Esta guía para configurar y ejecutar el proyecto de registro vehicular en block
 - ```node importNetworkAdmin.js```
 - ```npm start```
 
+**3. Configuración del Frontend**
+
+Lo idel es abrir otra consola, para iniciar el frontend, nos ubicamos en la carpeta Raiz.
+
+- ```cd frontend```
+- ```npm install --silent```
+  
+Ejecutamos como desarrollador
+
+- ```npm run dev```
 **3. Consulta de datos en Blockchain**
 **3.1. Consultar el contrato desplegado en Ethereum**
 Nota: Al desplegar el contrato de nuevo, actualizar la nueva dirección del contrato en el código. Si no, simplemente cambiar el VIN a consultar.
