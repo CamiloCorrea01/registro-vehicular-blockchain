@@ -17,7 +17,8 @@ Esta guía para configurar y ejecutar el proyecto de registro vehicular en block
 **2. Configuración del Backend**
 
 - ```cd backend```
-- ```npm install fabric-ca-client```
+- ```npm install --silent```
+- ```npm install fabric-ca-client --silent```
 - ```node enrollAdmin.js```
 - ```node registerUser.js```
 - ```node importNetworkAdmin.js```
