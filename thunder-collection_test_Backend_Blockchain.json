@@ -1,0 +1,199 @@
+{
+    "clientName": "Thunder Client",
+    "collectionName": "test_Backend_Blockchain",
+    "collectionId": "d186b27d-f763-40f0-8ee3-1bc03ab56f83",
+    "dateExported": "2025-06-27T02:55:28.328Z",
+    "version": "1.2",
+    "folders": [],
+    "requests": [
+        {
+            "_id": "d758fbe6-720a-4b80-b9cf-20c68a53d9fa",
+            "colId": "d186b27d-f763-40f0-8ee3-1bc03ab56f83",
+            "containerId": "",
+            "name": "test_registro",
+            "url": "http://localhost:3000/api/auth/register",
+            "method": "POST",
+            "sortNum": 20000,
+            "created": "2025-06-26T02:37:17.505Z",
+            "modified": "2025-06-27T00:17:40.594Z",
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ],
+            "body": {
+                "type": "json",
+                "raw": "{\n    \"username\": \"nuevo_usuario\",\n    \"email\": \"nuevo@example.com\",\n    \"password\": \"nuevapassword\",\n    \"role\": \"usuario\",\n    \"cedula\": \"987654321\"\n}",
+                "form": []
+            }
+        },
+        {
+            "_id": "650db425-28aa-4e7d-a53a-4ef69ac39fa4",
+            "colId": "d186b27d-f763-40f0-8ee3-1bc03ab56f83",
+            "containerId": "",
+            "name": "test_sign_in_user",
+            "url": "http://localhost:3000/api/auth/login",
+            "method": "POST",
+            "sortNum": 30000,
+            "created": "2025-06-26T02:41:11.645Z",
+            "modified": "2025-06-27T00:45:49.511Z",
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ],
+            "body": {
+                "type": "json",
+                "raw": "{\n    \"email\": \"nuevo@example.com\",\n    \"password\": \"nuevapassword\"\n}",
+                "form": []
+            }
+        },
+        {
+            "_id": "2b671cd9-f32b-4413-8283-1c60f44f3622",
+            "colId": "d186b27d-f763-40f0-8ee3-1bc03ab56f83",
+            "containerId": "",
+            "name": "test_sign_in_transito",
+            "url": "http://localhost:3000/api/auth/login",
+            "method": "POST",
+            "sortNum": 40000,
+            "created": "2025-06-26T02:43:22.497Z",
+            "modified": "2025-06-26T19:55:34.037Z",
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ],
+            "body": {
+                "type": "json",
+                "raw": "{\n    \"email\": \"organismo@example.com\",\n    \"password\": \"adminpassword\"\n}",
+                "form": []
+            }
+        },
+        {
+            "_id": "9f41292f-abdc-41a6-b360-95e32cd0a2af",
+            "colId": "d186b27d-f763-40f0-8ee3-1bc03ab56f83",
+            "containerId": "",
+            "name": "test_history_complete_blockchain",
+            "url": "http://localhost:3000/api/vehicles/VIN123/history",
+            "method": "GET",
+            "sortNum": 50000,
+            "created": "2025-06-26T19:46:56.199Z",
+            "modified": "2025-06-26T19:48:15.176Z",
+            "headers": []
+        },
+        {
+            "_id": "bc68b1ea-8bb2-44c2-9de3-0b7c08af3477",
+            "colId": "d186b27d-f763-40f0-8ee3-1bc03ab56f83",
+            "containerId": "",
+            "name": "test_list_vehicules",
+            "url": "http://localhost:3000/api/vehicles/me/vehicles",
+            "method": "GET",
+            "sortNum": 60000,
+            "created": "2025-06-26T19:54:22.889Z",
+            "modified": "2025-06-27T00:46:00.975Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NWNiMmY0ZWU2ODU5YzkwODBmZGM1ZiIsInJvbGUiOiJ1c3VhcmlvIiwiY2VkdWxhIjoiOTg3NjU0MzIxIiwiaWF0IjoxNzUwOTg1MTQ5LCJleHAiOjE3NTA5ODg3NDl9.va4Cf1BKXMSua3ka4wSJd4w6pL2FK0sNPZevl0PI3QE"
+            }
+        },
+        {
+            "_id": "b815fb45-f87c-49ee-b6e0-86778420dc68",
+            "colId": "d186b27d-f763-40f0-8ee3-1bc03ab56f83",
+            "containerId": "",
+            "name": "test_registry_init-_entidad",
+            "url": "http://localhost:3000/api/vehicles/initial-registration",
+            "method": "POST",
+            "sortNum": 70000,
+            "created": "2025-06-26T23:53:55.924Z",
+            "modified": "2025-06-27T00:26:13.178Z",
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ],
+            "body": {
+                "type": "json",
+                "raw": "{\r\n    \"vin\": \"VIN789\",\r\n    \"placa\": \"NEW-456\",\r\n    \"marca\": \"Ford\",\r\n    \"modelo\": \"Fiesta\",\r\n    \"linea\": \"Compacto\",\r\n    \"color\": \"Rojo\",\r\n    \"cedulaPropietario\": \"987654321\", // Cédula de \"nuevo_usuario\"\r\n    \"hashDocumento\": \"0xabc123def456789\",\r\n    \"fechaEvento\": 1719324000, // Puedes usar Date.now() / 1000 para timestamp actual\r\n    \"soatVigente\": true,\r\n    \"tecnomecanicaVigente\": true,\r\n    \"impuestosAlDia\": true,\r\n    \"prendasAlDia\": false,\r\n    \"multasPendientes\": false\r\n}",
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NWNiMDQ4NGViYTdkOWQwNWI3NjEyYSIsInJvbGUiOiJvcmdhbmlzbW9fdHJhbnNpdG8iLCJyZXNwb25zYWJsZUlkIjoiT1JHVFJBTlNJVE8wMDEiLCJpYXQiOjE3NTA5ODM5NTIsImV4cCI6MTc1MDk4NzU1Mn0.wxOHMDRy_uC8PL89iZhR7FgssEluWojy4p390TeNt9M"
+            }
+        },
+        {
+            "_id": "c4db482e-ca58-43bb-8bfb-1a2d31967dc0",
+            "colId": "d186b27d-f763-40f0-8ee3-1bc03ab56f83",
+            "containerId": "",
+            "name": "test_solicitud_traspaso",
+            "url": "http://localhost:3000/api/vehicles/transfer-request",
+            "method": "POST",
+            "sortNum": 80000,
+            "created": "2025-06-27T00:28:33.881Z",
+            "modified": "2025-06-27T00:37:28.615Z",
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ],
+            "body": {
+                "type": "json",
+                "raw": "{\r\n    \"vehicleVIN\": \"VIN123\",\r\n    \"newOwnerCedula\": \"987654321\", \r\n    \"documentHash\": \"0xcontracthash123\" \r\n}",
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NWNhZmUyNGViYTdkOWQwNWI3NjEyOCIsInJvbGUiOiJ1c3VhcmlvIiwiY2VkdWxhIjoiMTIzNDU2Nzg5IiwiaWF0IjoxNzUwOTgzOTQ3LCJleHAiOjE3NTA5ODc1NDd9.PGPBRqRgoDYKGNjky9AtKYnHPXlMVAEVmVCedQROrNg"
+            }
+        },
+        {
+            "_id": "d501d8b7-42b3-46fe-8bb0-0747a0f9e77e",
+            "colId": "d186b27d-f763-40f0-8ee3-1bc03ab56f83",
+            "containerId": "",
+            "name": "test_verificacion_solicitud_pendiente",
+            "url": "http://localhost:3000/api/organismo-transito/pending-transfers",
+            "method": "GET",
+            "sortNum": 90000,
+            "created": "2025-06-27T00:38:10.972Z",
+            "modified": "2025-06-27T01:41:34.213Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NWNiMDQ4NGViYTdkOWQwNWI3NjEyYSIsInJvbGUiOiJvcmdhbmlzbW9fdHJhbnNpdG8iLCJyZXNwb25zYWJsZUlkIjoiT1JHVFJBTlNJVE8wMDEiLCJpYXQiOjE3NTA5ODg0NzcsImV4cCI6MTc1MDk5MjA3N30.0I5kA8Ll5SEBWZCJGOfTFTlpuIAekqRtaVV6zz1kyLY"
+            }
+        },
+        {
+            "_id": "d0279653-76aa-456a-a98e-c9bad3281571",
+            "colId": "d186b27d-f763-40f0-8ee3-1bc03ab56f83",
+            "containerId": "",
+            "name": "test_completar_traspaso",
+            "url": "http://localhost:3000/api/vehicles/complete-transfer",
+            "method": "POST",
+            "sortNum": 100000,
+            "created": "2025-06-27T00:40:01.261Z",
+            "modified": "2025-06-27T00:41:33.575Z",
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ],
+            "body": {
+                "type": "json",
+                "raw": "{\r\n    \"requestId\": \"685de7c72b22672e3e987c21\", \r\n    \"vin\": \"VIN123\",\r\n    \"placa\": \"ABC-123\",\r\n    \"newOwnerCedula\": \"987654321\", \r\n    \"documentHash\": \"0xcontracthash123\",\r\n    \"fechaEvento\": 1750983974646, \r\n    \"soatVigente\": true,\r\n    \"tecnomecanicaVigente\": true,\r\n    \"impuestosAlDia\": true,\r\n    \"prendasAlDia\": false,\r\n    \"multasPendientes\": false\r\n}",
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NWNiMDQ4NGViYTdkOWQwNWI3NjEyYSIsInJvbGUiOiJvcmdhbmlzbW9fdHJhbnNpdG8iLCJyZXNwb25zYWJsZUlkIjoiT1JHVFJBTlNJVE8wMDEiLCJpYXQiOjE3NTA5ODM5NTIsImV4cCI6MTc1MDk4NzU1Mn0.wxOHMDRy_uC8PL89iZhR7FgssEluWojy4p390TeNt9M"
+            }
+        }
+    ],
+    "ref": "0u_HdRvSdDTCmHuupTwuQQvQlZUjtx-9M27yHEw0L6x7Uy2vKlkyCJ0OXKFcc_ZynpiNBj1Myoha4-qHmMXRZw"
+}

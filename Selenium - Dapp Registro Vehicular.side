@@ -1,0 +1,1418 @@
+{
+  "id": "3f007549-248f-444a-b593-d7c4a41fd0ec",
+  "version": "2.0",
+  "name": "Dapp Registro Vehicular Selenium",
+  "url": "https://musical-goldfish-gvjgw9q9gp9cwxj6-5173.app.github.dev",
+  "tests": [{
+    "id": "5e0a3881-9a31-4c8c-bb8c-241f88106496",
+    "name": "Ingreso Dapp",
+    "commands": [{
+      "id": "d82a1639-af35-4c97-bb21-6e231850a591",
+      "comment": "",
+      "command": "open",
+      "target": "/",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "0edc3f5e-3d90-4a18-a672-202cb6a94bb1",
+      "comment": "",
+      "command": "setWindowSize",
+      "target": "813x728",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "c18d5057-f41c-4525-ba0c-99a3dde476fb",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Iniciar Sesión",
+      "targets": [
+        ["linkText=Iniciar Sesión", "linkText"],
+        ["css=li:nth-child(2) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Iniciar Sesión')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[2]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/login')]", "xpath:href"],
+        ["xpath=//li[2]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Iniciar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "17eba0b6-e32f-4256-91b7-03214334118c",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "nicolas@correo.com"
+    }, {
+      "id": "c022ec58-00e1-4759-ad41-49c01b89e10c",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "Nico_1234"
+    }, {
+      "id": "47ec0e28-3cce-4cd4-95d9-bec92f715455",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Inicia Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "68c2eb3a-b367-4cec-acc6-3839f2a45ac9",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Consulta Pública",
+      "targets": [
+        ["linkText=Consulta Pública", "linkText"],
+        ["css=li:nth-child(1) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Consulta Pública')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/vehicle-history')]", "xpath:href"],
+        ["xpath=//li/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Consulta Pública')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "2a9d34b0-7084-4504-b11c-a6eba77f4986",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Mi Dashboard",
+      "targets": [
+        ["linkText=Mi Dashboard", "linkText"],
+        ["css=li:nth-child(2) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Mi Dashboard')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[2]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/dashboard/user')]", "xpath:href"],
+        ["xpath=//li[2]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Mi Dashboard')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "2b9ad328-92bf-4a4e-99d4-df792b91acb2",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Cerrar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "d1cc0dc1-fd40-43c6-a31b-a9193e8944a0",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "nicolas@correo.com"
+    }, {
+      "id": "c261df4b-2379-40dc-9541-85ee9e7fa9fc",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "Nico_1234"
+    }]
+  }, {
+    "id": "a8272648-1017-433e-ac53-54665859bb6d",
+    "name": "Ingreso Dapp Transito",
+    "commands": [{
+      "id": "11cb2439-8313-4d16-a421-41125a63d1cf",
+      "comment": "",
+      "command": "open",
+      "target": "/",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "c9ecdbe7-ba9d-4444-8e2e-5b9de945ce34",
+      "comment": "",
+      "command": "setWindowSize",
+      "target": "813x728",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "3acc815c-b084-4a79-9cf6-5ad92abe89e9",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Iniciar Sesión",
+      "targets": [
+        ["linkText=Iniciar Sesión", "linkText"],
+        ["css=li:nth-child(2) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Iniciar Sesión')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[2]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/login')]", "xpath:href"],
+        ["xpath=//li[2]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Iniciar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "f0002d81-caa3-4c98-b892-7cb23dc70505",
+      "comment": "",
+      "command": "click",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "e606d66f-6c41-458c-97ed-fa4cfb6c342f",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "organismo@example.com"
+    }, {
+      "id": "c518b750-8024-44d2-8dce-9df448b941fa",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "adminpassword"
+    }, {
+      "id": "597ae73a-859c-4aaf-b4f4-05c2e8e2d488",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Inicia Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "6ea8801b-700a-4806-9771-d3a0b20b67fa",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Consulta Pública",
+      "targets": [
+        ["linkText=Consulta Pública", "linkText"],
+        ["css=li:nth-child(1) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Consulta Pública')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/vehicle-history')]", "xpath:href"],
+        ["xpath=//li/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Consulta Pública')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "a0296478-602b-4368-b439-9e75bb4085aa",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Dashboard Organismo",
+      "targets": [
+        ["linkText=Dashboard Organismo", "linkText"],
+        ["css=li:nth-child(2) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Dashboard Organismo')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[2]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/dashboard/organismo')]", "xpath:href"],
+        ["xpath=//li[2]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Dashboard Organismo')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "0f96f1f5-027a-41e9-8b7f-8de6a3276bf7",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Cerrar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }]
+  }, {
+    "id": "9a8c6901-5c28-4aeb-bc40-52229259b889",
+    "name": "Registro Vehiculo",
+    "commands": [{
+      "id": "9f1ae032-dd6b-4ca1-85f9-af475e7c0d7a",
+      "comment": "",
+      "command": "open",
+      "target": "/",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "80c54199-e504-4fdf-b1f6-2a1ae9ead217",
+      "comment": "",
+      "command": "setWindowSize",
+      "target": "813x728",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "e17e6e99-580f-4983-94c1-fcf9aebb3a0f",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Iniciar Sesión",
+      "targets": [
+        ["linkText=Iniciar Sesión", "linkText"],
+        ["css=li:nth-child(2) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Iniciar Sesión')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[2]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/login')]", "xpath:href"],
+        ["xpath=//li[2]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Iniciar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "fb989264-55e8-441f-a253-e4a131c99f80",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "organismo@example.com"
+    }, {
+      "id": "ab5de591-4bd6-440a-b305-fb828d3cfb88",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "adminpassword"
+    }, {
+      "id": "cdcf8733-5773-4d9c-a487-0a658592b779",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Inicia Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "8641c4e2-af5a-4dd9-8925-389ee2f75c58",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Registrar Vehículo Nuevo",
+      "targets": [
+        ["linkText=Registrar Vehículo Nuevo", "linkText"],
+        ["css=li:nth-child(1) > .block", "css:finder"],
+        ["xpath=//a[contains(text(),'Registrar Vehículo Nuevo')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/div/ul/li/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/vehicles/initial-registration')]", "xpath:href"],
+        ["xpath=//div/ul/li/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Registrar Vehículo Nuevo')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "ea130b32-93c3-4ed6-9dda-3b46799d7698",
+      "comment": "",
+      "command": "click",
+      "target": "id=VIN",
+      "targets": [
+        ["id=VIN", "id"],
+        ["name=VIN", "name"],
+        ["css=#VIN", "css:finder"],
+        ["xpath=//input[@id='VIN']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "0f480b6d-6257-470e-a9cb-3d1148d9be7e",
+      "comment": "",
+      "command": "type",
+      "target": "id=VIN",
+      "targets": [
+        ["id=VIN", "id"],
+        ["name=VIN", "name"],
+        ["css=#VIN", "css:finder"],
+        ["xpath=//input[@id='VIN']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "VIN972"
+    }, {
+      "id": "5823a67a-3bd3-4889-a945-b5ffcadac2ca",
+      "comment": "",
+      "command": "type",
+      "target": "id=placa",
+      "targets": [
+        ["id=placa", "id"],
+        ["name=placa", "name"],
+        ["css=#placa", "css:finder"],
+        ["xpath=//input[@id='placa']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "NMC-203"
+    }, {
+      "id": "b9bbe851-9015-4357-b4a7-edb8e420a199",
+      "comment": "",
+      "command": "type",
+      "target": "id=marca",
+      "targets": [
+        ["id=marca", "id"],
+        ["name=marca", "name"],
+        ["css=#marca", "css:finder"],
+        ["xpath=//input[@id='marca']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[2]/div/input", "xpath:idRelative"],
+        ["xpath=//div[2]/div/input", "xpath:position"]
+      ],
+      "value": "RANGE ROVER"
+    }, {
+      "id": "cfabde02-4a9f-4498-8297-15f2f37e744e",
+      "comment": "",
+      "command": "type",
+      "target": "id=modelo",
+      "targets": [
+        ["id=modelo", "id"],
+        ["name=modelo", "name"],
+        ["css=#modelo", "css:finder"],
+        ["xpath=//input[@id='modelo']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[2]/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/div[2]/input", "xpath:position"]
+      ],
+      "value": "2019"
+    }, {
+      "id": "43ff04d1-8ce9-45ef-b5a5-4cf97170eda3",
+      "comment": "",
+      "command": "type",
+      "target": "id=linea",
+      "targets": [
+        ["id=linea", "id"],
+        ["name=linea", "name"],
+        ["css=#linea", "css:finder"],
+        ["xpath=//input[@id='linea']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[2]/div[3]/input", "xpath:idRelative"],
+        ["xpath=//div[3]/input", "xpath:position"]
+      ],
+      "value": "compacto"
+    }, {
+      "id": "447176fc-0544-4894-9a7e-3070346a3505",
+      "comment": "",
+      "command": "type",
+      "target": "id=color",
+      "targets": [
+        ["id=color", "id"],
+        ["name=color", "name"],
+        ["css=#color", "css:finder"],
+        ["xpath=//input[@id='color']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[2]/div[4]/input", "xpath:idRelative"],
+        ["xpath=//div[4]/input", "xpath:position"]
+      ],
+      "value": "Rojo"
+    }, {
+      "id": "ef89948d-3101-4642-9fa3-c2db7169ad90",
+      "comment": "",
+      "command": "type",
+      "target": "id=propietarioCedula",
+      "targets": [
+        ["id=propietarioCedula", "id"],
+        ["name=propietarioCedula", "name"],
+        ["css=#propietarioCedula", "css:finder"],
+        ["xpath=//input[@id='propietarioCedula']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[3]/input", "xpath:idRelative"],
+        ["xpath=//form/div[3]/input", "xpath:position"]
+      ],
+      "value": "1003456456"
+    }, {
+      "id": "d6335496-8e6c-4df6-a8f9-ccc72e69925b",
+      "comment": "",
+      "command": "type",
+      "target": "id=hashDocumento",
+      "targets": [
+        ["id=hashDocumento", "id"],
+        ["name=hashDocumento", "name"],
+        ["css=#hashDocumento", "css:finder"],
+        ["xpath=//input[@id='hashDocumento']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[4]/input", "xpath:idRelative"],
+        ["xpath=//form/div[4]/input", "xpath:position"]
+      ],
+      "value": "casa_toro_123"
+    }, {
+      "id": "25551705-bf39-402e-ab93-66df3e05bf39",
+      "comment": "",
+      "command": "click",
+      "target": "css=.py-2",
+      "targets": [
+        ["css=.py-2", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/button", "xpath:idRelative"],
+        ["xpath=//form/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Registrar Vehículo')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "154ad81a-8dfa-4dfe-9875-0325bc038e31",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Consulta Pública",
+      "targets": [
+        ["linkText=Consulta Pública", "linkText"],
+        ["css=li:nth-child(1) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Consulta Pública')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/vehicle-history')]", "xpath:href"],
+        ["xpath=//li/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Consulta Pública')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "b214bf3d-373d-4483-bcb5-6dc29cc59a9f",
+      "comment": "",
+      "command": "click",
+      "target": "css=.p-3",
+      "targets": [
+        ["css=.p-3", "css:finder"],
+        ["xpath=//input[@value='']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "1db5e15e-9801-4bdd-9197-530eea889ac6",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Dashboard Organismo",
+      "targets": [
+        ["linkText=Dashboard Organismo", "linkText"],
+        ["css=li:nth-child(2) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Dashboard Organismo')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[2]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/dashboard/organismo')]", "xpath:href"],
+        ["xpath=//li[2]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Dashboard Organismo')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "f91c6fcb-82b6-4f77-9c75-e2461804ca32",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Cerrar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "04b99f2c-c0eb-407c-befe-19d0eff6289e",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "organismo@example.com"
+    }, {
+      "id": "5733acba-95a0-4567-9a54-6c254279c8c5",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "adminpassword"
+    }]
+  }, {
+    "id": "539e4815-48a1-48ca-ae3f-37cc803178bf",
+    "name": "Traspaso",
+    "commands": [{
+      "id": "6760de64-527a-4428-bcc2-83d53c12503a",
+      "comment": "",
+      "command": "open",
+      "target": "/",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "a3a5dbe6-9a83-4f5a-b647-9540ecb57d15",
+      "comment": "",
+      "command": "setWindowSize",
+      "target": "813x728",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "91c32824-c608-4607-86c3-6a636f9b9e07",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Iniciar Sesión",
+      "targets": [
+        ["linkText=Iniciar Sesión", "linkText"],
+        ["css=li:nth-child(2) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Iniciar Sesión')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[2]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/login')]", "xpath:href"],
+        ["xpath=//li[2]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Iniciar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "d5a20f7f-49c4-4229-99db-2b2eabfa3599",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "organismo@example.com"
+    }, {
+      "id": "e1246dba-30f6-47b2-a830-ab813c8f1191",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "adminpassword"
+    }, {
+      "id": "35df99e9-6a3e-4aa6-a7db-c5bac848ff3c",
+      "comment": "",
+      "command": "click",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "87d112c6-069a-471d-9ce5-b0aae0118ded",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "Camilo@correo.com"
+    }, {
+      "id": "ddc9a6f6-a9a4-49c6-b037-5e46941f3225",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "Cami_1234"
+    }, {
+      "id": "0c9f6b48-879a-4c25-a6e7-d541fe7905ba",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Inicia Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "7c34932d-8e0c-4e0b-b5b6-7a00883a781d",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Cerrar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "4665fb76-9b3e-489d-aaa3-5b8c68be5121",
+      "comment": "",
+      "command": "mouseOver",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Cerrar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "65d54f90-d704-4217-88f3-b45b92da9737",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "Camilo@correo.com"
+    }, {
+      "id": "ab427db6-7032-48ee-aa9b-77cfd3116f57",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "Cami_1234"
+    }, {
+      "id": "aeedaa42-0709-4a4c-b921-3553fa211768",
+      "comment": "",
+      "command": "click",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "0138475f-7354-4f0d-b8d3-c823063d589c",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "nicolas@correo.com"
+    }, {
+      "id": "9294e110-5018-44bc-8fdb-abefbbc962e6",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "Nico_1234"
+    }, {
+      "id": "d6d49382-3831-4009-9bcc-ee89e9cc19c8",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Inicia Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "bbb807e6-3403-4d2d-a43a-9735b7672089",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Solicitar Traspaso",
+      "targets": [
+        ["linkText=Solicitar Traspaso", "linkText"],
+        ["css=.inline-block", "css:finder"],
+        ["xpath=//a[contains(text(),'Solicitar Traspaso')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/div/div[3]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/vehicles/transfer-request?vin=VIN972&placa=NMC-203')]", "xpath:href"],
+        ["xpath=//div[3]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Solicitar Traspaso')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "497b7ed5-2715-4e5a-9e91-c53e93db5472",
+      "comment": "",
+      "command": "click",
+      "target": "id=buyerCedula",
+      "targets": [
+        ["id=buyerCedula", "id"],
+        ["name=buyerCedula", "name"],
+        ["css=#buyerCedula", "css:finder"],
+        ["xpath=//input[@id='buyerCedula']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[3]/input", "xpath:idRelative"],
+        ["xpath=//div[3]/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "956f5dc4-0e52-4cb2-b5f2-d1a1edf10088",
+      "comment": "",
+      "command": "type",
+      "target": "id=buyerCedula",
+      "targets": [
+        ["id=buyerCedula", "id"],
+        ["name=buyerCedula", "name"],
+        ["css=#buyerCedula", "css:finder"],
+        ["xpath=//input[@id='buyerCedula']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[3]/input", "xpath:idRelative"],
+        ["xpath=//div[3]/input", "xpath:position"]
+      ],
+      "value": "1052408749"
+    }, {
+      "id": "0e3015ab-cd77-49f8-b682-f073a95a5270",
+      "comment": "",
+      "command": "click",
+      "target": "id=soat-check",
+      "targets": [
+        ["id=soat-check", "id"],
+        ["name=soat-check", "name"],
+        ["css=#soat-check", "css:finder"],
+        ["xpath=//input[@id='soat-check']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[5]/div/input", "xpath:idRelative"],
+        ["xpath=//div[5]/div/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "de70257b-0f4a-4c30-affa-3bb60c0b9402",
+      "comment": "",
+      "command": "click",
+      "target": "id=tecnomecanica-check",
+      "targets": [
+        ["id=tecnomecanica-check", "id"],
+        ["name=tecnomecanica-check", "name"],
+        ["css=#tecnomecanica-check", "css:finder"],
+        ["xpath=//input[@id='tecnomecanica-check']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[5]/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[5]/div[2]/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "b649b8d9-718d-444b-b76e-c825877505a9",
+      "comment": "",
+      "command": "click",
+      "target": "css=.py-3",
+      "targets": [
+        ["css=.py-3", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/button", "xpath:idRelative"],
+        ["xpath=//form/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Enviar Solicitud de Traspaso')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "c579a297-55be-41dd-ac3e-49302d0cd7d1",
+      "comment": "",
+      "command": "click",
+      "target": "css=.px-6",
+      "targets": [
+        ["css=.px-6", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/div/button", "xpath:idRelative"],
+        ["xpath=//div/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Regresar al Dashboard')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "376b71e6-3735-4bd4-a4df-16bbb7fee6d7",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Cerrar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "d7f78de4-31fa-4c00-b763-50de851b79f6",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "nicolas@correo.com"
+    }, {
+      "id": "3e66468a-4c87-485a-8926-bb60f998f02c",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "Nico_1234"
+    }, {
+      "id": "16c0e348-1c80-40fc-b34c-884290eb8c61",
+      "comment": "",
+      "command": "click",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "270b8ac8-2b59-4248-8970-0cb9e97460fe",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "organismo@example.com"
+    }, {
+      "id": "a3afbaee-6547-47df-bb5f-db945e953785",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "adminpassword"
+    }, {
+      "id": "b8dcc4c9-8602-42f0-9c2b-b7cb50def84d",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Inicia Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "81a7b0ff-7fed-4fb0-95f6-953b34ecb753",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Gestionar Solicitudes de Traspaso Pendientes",
+      "targets": [
+        ["linkText=Gestionar Solicitudes de Traspaso Pendientes", "linkText"],
+        ["css=li:nth-child(2) > .block", "css:finder"],
+        ["xpath=//a[contains(text(),'Gestionar Solicitudes de Traspaso Pendientes')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/div/ul/li[2]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/organismo-transito/pending-transfers')]", "xpath:href"],
+        ["xpath=//div/ul/li[2]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Gestionar Solicitudes de Traspaso Pendientes')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "6567d3d2-c62e-47ef-8008-481c5d2c4a3e",
+      "comment": "",
+      "command": "click",
+      "target": "css=.px-6",
+      "targets": [
+        ["css=.px-6", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/div/div[3]/button", "xpath:idRelative"],
+        ["xpath=//div[3]/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Procesar Traspaso')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "da52caac-7867-4d61-9b0e-c65edff51291",
+      "comment": "",
+      "command": "click",
+      "target": "id=documentacionVerificada",
+      "targets": [
+        ["id=documentacionVerificada", "id"],
+        ["name=documentacionVerificada", "name"],
+        ["css=#documentacionVerificada", "css:finder"],
+        ["xpath=//input[@id='documentacionVerificada']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "38e786f2-f35d-4fcb-9c51-012d0f9dcbaf",
+      "comment": "",
+      "command": "click",
+      "target": "css=.border-transparent",
+      "targets": [
+        ["css=.border-transparent", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/div[4]/button", "xpath:idRelative"],
+        ["xpath=//div[4]/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Aprobar y Registrar Traspaso')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "4493528b-44dd-4bb3-9c72-c4e573d3cc0e",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Regresar al Dashboard Organismo",
+      "targets": [
+        ["linkText=Regresar al Dashboard Organismo", "linkText"],
+        ["css=.mt-6", "css:finder"],
+        ["xpath=//a[contains(text(),'Regresar al Dashboard Organismo')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/a", "xpath:idRelative"],
+        ["xpath=(//a[contains(@href, '/dashboard/organismo')])[2]", "xpath:href"],
+        ["xpath=//div[2]/div/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Regresar al Dashboard Organismo')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "d618944b-0585-4770-99c5-54dc46ab21ee",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Gestionar Solicitudes de Traspaso Pendientes",
+      "targets": [
+        ["linkText=Gestionar Solicitudes de Traspaso Pendientes", "linkText"],
+        ["css=li:nth-child(2) > .block", "css:finder"],
+        ["xpath=//a[contains(text(),'Gestionar Solicitudes de Traspaso Pendientes')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/div/ul/li[2]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/organismo-transito/pending-transfers')]", "xpath:href"],
+        ["xpath=//div/ul/li[2]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Gestionar Solicitudes de Traspaso Pendientes')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "cb797bed-4435-433a-9c11-b4c216ddbc5a",
+      "comment": "",
+      "command": "click",
+      "target": "linkText=Dashboard Organismo",
+      "targets": [
+        ["linkText=Dashboard Organismo", "linkText"],
+        ["css=li:nth-child(2) > .hover\\3Atext-violet-200", "css:finder"],
+        ["xpath=//a[contains(text(),'Dashboard Organismo')]", "xpath:link"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[2]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/dashboard/organismo')]", "xpath:href"],
+        ["xpath=//li[2]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Dashboard Organismo')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "3c758224-8568-4f79-a19c-947a0d5a21a3",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Cerrar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "6dcb2c74-8b6e-424d-9a3a-bdf7b8fc1eec",
+      "comment": "",
+      "command": "runScript",
+      "target": "window.scrollTo(0,0)",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "7a7fd003-98fe-4778-b17c-b1519b3a884d",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "organismo@example.com"
+    }, {
+      "id": "8421a810-21ac-42ab-9afd-d9d87d1662cb",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "adminpassword"
+    }, {
+      "id": "be986cb1-a1c8-4d52-8b89-2b4de3822c5c",
+      "comment": "",
+      "command": "click",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "88f5f4c7-5e46-4c5c-adf4-6a87b3dbaac7",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "Camilo@correo.com"
+    }, {
+      "id": "16276673-5ca8-4e94-b638-edf2e019784c",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "Cami_1234"
+    }, {
+      "id": "4d061d19-22ef-42dc-a64e-5cfef96e186c",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Inicia Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "3f7e7bed-c2d1-47fc-bfc4-8d229b5d1664",
+      "comment": "",
+      "command": "click",
+      "target": "css=.hover\\3A bg-violet-800",
+      "targets": [
+        ["css=.hover\\3A bg-violet-800", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Cerrar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "d69c49f6-5aa0-4570-866c-6ae108163f36",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "Camilo@correo.com"
+    }, {
+      "id": "d4109936-f174-446a-a18d-8db516130f7e",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "Cami_1234"
+    }, {
+      "id": "3e28b2a4-b104-4d0e-b5c8-9022c200d5b6",
+      "comment": "",
+      "command": "click",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "503c216b-a456-451d-b1a6-abe92c3bd7cf",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "nicolas@correo.com"
+    }, {
+      "id": "771de9b8-3157-44a0-ad89-03c7a1458d2e",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "Nico_1234"
+    }, {
+      "id": "b4a6c51f-9c37-411f-8cb1-a5f82ee34789",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Inicia Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "4be77b6c-82a9-43c0-aadd-9729125cac41",
+      "comment": "",
+      "command": "click",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Cerrar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "31c788ca-1999-40f7-aca7-0843c72dc9f6",
+      "comment": "",
+      "command": "mouseOver",
+      "target": "css=.bg-violet-600",
+      "targets": [
+        ["css=.bg-violet-600", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/div/div/header/div/nav/ul/li[4]/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Cerrar Sesión')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "4b57aea4-abb3-4a1e-ac87-89930f3c3399",
+      "comment": "",
+      "command": "type",
+      "target": "id=email-address",
+      "targets": [
+        ["id=email-address", "id"],
+        ["name=email", "name"],
+        ["css=#email-address", "css:finder"],
+        ["xpath=//input[@id='email-address']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "nicolas@correo.com"
+    }, {
+      "id": "a9457a9c-6f38-4aa2-a294-3a2771e51520",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/input", "xpath:idRelative"],
+        ["xpath=//div[2]/input", "xpath:position"]
+      ],
+      "value": "Nico_1234"
+    }]
+  }, {
+    "id": "9dea17de-cdac-4d25-ba8a-acc48d803f0a",
+    "name": "Consulta Publica",
+    "commands": [{
+      "id": "3d09f700-c025-498a-b0d5-96b38fd09928",
+      "comment": "",
+      "command": "open",
+      "target": "/",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "d835ecc5-c7d9-46a5-a1e1-5f64d9bbafa4",
+      "comment": "",
+      "command": "setWindowSize",
+      "target": "813x728",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "e8850b2c-8dce-47c1-a4b1-0434efb6c40b",
+      "comment": "",
+      "command": "click",
+      "target": "css=.p-3",
+      "targets": [
+        ["css=.p-3", "css:finder"],
+        ["xpath=//input[@value='']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "486d8382-e8aa-4448-8d55-c506fa389bf1",
+      "comment": "",
+      "command": "type",
+      "target": "css=.p-3",
+      "targets": [
+        ["css=.p-3", "css:finder"],
+        ["xpath=//input[@value='VIN972']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "VIN972"
+    }, {
+      "id": "3584fc20-a6e8-4cf1-b6f0-aba1c29568c9",
+      "comment": "",
+      "command": "click",
+      "target": "css=.px-6",
+      "targets": [
+        ["css=.px-6", "css:finder"],
+        ["xpath=//button[@type='submit']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div[2]/div/form/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Buscar Historial')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }]
+  }],
+  "suites": [{
+    "id": "fa8a468d-2e24-43d6-9004-458d2e128de2",
+    "name": "Default Suite",
+    "persistSession": false,
+    "parallel": false,
+    "timeout": 300,
+    "tests": []
+  }],
+  "urls": ["https://musical-goldfish-gvjgw9q9gp9cwxj6-5173.app.github.dev/"],
+  "plugins": []
+}
