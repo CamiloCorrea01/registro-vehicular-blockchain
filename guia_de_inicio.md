@@ -5,6 +5,7 @@
 - Elimnar carpeta fabric de raiz y wallet de backend
 - Al levantar el proyecto en servidores externos o servicios web, validar y permitir el acceso publico a puertos para funcionamiento de la Dapp.
 - Usar archivo selenium para operaciones guardadas
+- Al levantar en otro entorno cambiar las rutas de los .env para Backend y Frontend para autorizar y evitar bloque CORS.
 
 Esta guía para configurar y ejecutar el proyecto de registro vehicular en blockchain. 
 ---

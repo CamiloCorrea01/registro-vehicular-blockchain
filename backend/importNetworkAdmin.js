@@ -24,7 +24,7 @@ async function main() {
     const keystoreDir = path.join(orgBase, 'users', 'Admin@org1.example.com', 'msp', 'keystore');
 
     if (!fs.existsSync(signCertsDir) || !fs.existsSync(keystoreDir)) {
-      console.error('❌ No encontré los certificados/keystore en las rutas esperadas:');
+      console.error('No encontré los certificados/keystore en las rutas esperadas:');
       console.error('signcerts:', signCertsDir);
       console.error('keystore:', keystoreDir);
       process.exit(1);
@@ -37,7 +37,7 @@ async function main() {
     const keyFiles = fs.readdirSync(keystoreDir);
 
     if (certFiles.length === 0 || keyFiles.length === 0) {
-      console.error('❌ No se encontraron archivos de certificado o clave en los directorios.');
+      console.error('No se encontraron archivos de certificado o clave en los directorios.');
       process.exit(1);
     }
 
@@ -64,11 +64,11 @@ async function main() {
     // Sobrescribe admin si ya existe
     await wallet.put('admin', x509Identity);
 
-    console.log('✅ Admin importado en wallet:', walletPath);
+    console.log('Admin importado en wallet:', walletPath);
     console.log('   Certificado:', certPath);
     console.log('   Clave privada:', keyPath);
   } catch (err) {
-    console.error('❌ Error importando admin:', err);
+    console.error('Error importando admin:', err);
     process.exit(1);
   }
 }

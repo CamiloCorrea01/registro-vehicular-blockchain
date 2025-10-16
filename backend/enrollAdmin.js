@@ -21,7 +21,7 @@ async function main() {
             projectRoot,
             'fabric-setup/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/connection-org1.json'
         );
-        console.log(`👉 Usando connection profile: ${ccpPath}`);
+        console.log(`Usando connection profile: ${ccpPath}`);
 
         if (!fs.existsSync(ccpPath)) {
             throw new Error(`No se encontró el connection profile en: ${ccpPath}`);
@@ -45,14 +45,14 @@ async function main() {
         // ================================
         const walletPath = path.join(__dirname, 'wallet');
         const wallet = await Wallets.newFileSystemWallet(walletPath);
-        console.log(`📂 Wallet path: ${walletPath}`);
+        console.log(`Wallet path: ${walletPath}`);
 
         // ================================
         // 4. Verificar si admin ya existe
         // ================================
         const identity = await wallet.get('admin');
         if (identity) {
-            console.log('✅ Admin ya está en el wallet');
+            console.log('Admin ya está en el wallet');
             return;
         }
 
@@ -73,9 +73,9 @@ async function main() {
             type: 'X.509',
         };
         await wallet.put('admin', x509Identity);
-        console.log('🎉 Admin enrolado y guardado en el wallet');
+        console.log('Admin enrolado y guardado en el wallet');
     } catch (error) {
-        console.error(`❌ Error al importar admin: ${error.message}`);
+        console.error(`Error al importar admin: ${error.message}`);
         process.exit(1);
     }
 }

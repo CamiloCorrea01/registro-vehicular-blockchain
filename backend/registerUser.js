@@ -23,7 +23,7 @@ async function main() {
       projectRoot,
       'fabric-setup/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/connection-org1.json'
     );
-    console.log(`👉 Usando connection profile: ${ccpPath}`);
+    console.log(`Usando connection profile: ${ccpPath}`);
 
     if (!fs.existsSync(ccpPath)) {
       throw new Error(`No se encontró el connection profile en: ${ccpPath}`);
@@ -47,14 +47,14 @@ async function main() {
     // ================================
     const walletPath = path.join(__dirname, 'wallet');
     const wallet = await Wallets.newFileSystemWallet(walletPath);
-    console.log(`📂 Wallet path: ${walletPath}`);
+    console.log(`Wallet path: ${walletPath}`);
 
     // ================================
     // 5. Verificar si el usuario ya existe
     // ================================
     const userIdentity = await wallet.get('appUser');
     if (userIdentity) {
-      console.log('✅ La identidad "appUser" ya existe en el wallet.');
+      console.log('La identidad "appUser" ya existe en el wallet.');
       return;
     }
 
@@ -63,7 +63,7 @@ async function main() {
     // ================================
     const adminIdentity = await wallet.get('admin');
     if (!adminIdentity) {
-      console.log('❌ El admin no existe en el wallet. Primero ejecuta enrollAdmin.js');
+      console.log('El admin no existe en el wallet. Primero ejecuta enrollAdmin.js');
       return;
     }
 
@@ -100,9 +100,9 @@ async function main() {
     };
 
     await wallet.put('appUser', x509Identity);
-    console.log('🎉 Usuario "appUser" registrado e importado al wallet con éxito.');
+    console.log('Usuario "appUser" registrado e importado al wallet con éxito.');
   } catch (error) {
-    console.error(`❌ Error al registrar usuario: ${error.message}`);
+    console.error(`Error al registrar usuario: ${error.message}`);
     process.exit(1);
   }
 }

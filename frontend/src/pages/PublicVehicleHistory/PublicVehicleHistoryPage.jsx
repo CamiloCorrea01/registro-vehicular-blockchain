@@ -1,7 +1,48 @@
-import React, { useEffect, useState } from 'react';
+// src/pages/public/PublicVehicleHistoryPage.jsx
+import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import vehicleService from '../../services/vehicleService';
 import Header from '../../components/common/Header';
+
+/**
+ * Normaliza un timestamp heterogéneo (segundos/ms/µs/ns/ISO) a milisegundos.
+ * Devuelve siempre un número (ms desde epoch). Si no puede, devuelve NaN.
+ */
+function toEpochMs(input) {
+  if (input == null) return NaN;
+
+  if (input instanceof Date) return input.getTime();
+
+  if (typeof input === 'string') {
+    const num = Number(input);
+    if (!Number.isNaN(num)) return toEpochMs(num);
+    const parsed = Date.parse(input);
+    return Number.isNaN(parsed) ? NaN : parsed;
+  }
+
+  if (typeof input === 'bigint') {
+    const n = Number(input);
+    return toEpochMs(n);
+  }
+
+  if (typeof input === 'number') {
+    const abs = Math.abs(input);
+    if (abs < 1e12) return Math.trunc(input * 1000); // s -> ms
+    if (abs < 1e14) return Math.trunc(input);        // ms
+    if (abs < 1e17) return Math.trunc(input / 1e3);  // µs -> ms
+    return Math.trunc(input / 1e6);                  // ns -> ms
+  }
+
+  return NaN;
+}
+
+/** Devuelve un objeto Date válido o null si no se pudo convertir */
+function safeDate(input) {
+  const ms = toEpochMs(input);
+  if (Number.isNaN(ms)) return null;
+  const d = new Date(ms);
+  return isNaN(d.getTime()) ? null : d;
+}
 
 const PublicVehicleHistoryPage = () => {
   const { identifier: routeIdentifier } = useParams();
@@ -62,14 +103,28 @@ const PublicVehicleHistoryPage = () => {
     }
   }, [routeIdentifier]);
 
-  const groupedHistory = vehicleHistory?.historial.reduce((acc, event) => {
-    const year = new Date(event.fechaEvento * 1000).getFullYear();
-    if (!acc[year]) acc[year] = [];
-    acc[year].push(event);
-    return acc;
-  }, {});
+  // Agrupar por año usando conversión robusta
+  const { groupedHistory, sortedYears } = useMemo(() => {
+    if (!vehicleHistory?.historial?.length) {
+      return { groupedHistory: null, sortedYears: [] };
+    }
 
-  const sortedYears = groupedHistory ? Object.keys(groupedHistory).sort((a, b) => b - a) : [];
+    const grouped = vehicleHistory.historial.reduce((acc, event) => {
+      const d = safeDate(event.fechaEvento);
+      const yearKey = d ? String(d.getFullYear()) : 'Desconocido';
+      if (!acc[yearKey]) acc[yearKey] = [];
+      acc[yearKey].push(event);
+      return acc;
+    }, {});
+
+    const years = Object.keys(grouped).sort((a, b) => {
+      if (a === 'Desconocido') return 1;
+      if (b === 'Desconocido') return -1;
+      return Number(b) - Number(a);
+    });
+
+    return { groupedHistory: grouped, sortedYears: years };
+  }, [vehicleHistory]);
 
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col">
@@ -111,6 +166,7 @@ const PublicVehicleHistoryPage = () => {
                 <p><span className="font-semibold">Color:</span> {vehicleHistory.color}</p>
               </div>
             </div>
+
             <div className="lg:w-3/5 bg-white p-4 rounded-lg shadow-md border border-gray-200">
               <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">Historial del Vehículo</h2>
               {vehicleHistory.historial.length === 0 ? (
@@ -122,44 +178,76 @@ const PublicVehicleHistoryPage = () => {
                       <div className="absolute -left-[0.875rem] top-3 w-4 h-4 bg-violet-600 rounded-full z-10 border-2 border-white"></div>
                       <div className="absolute -left-[0.5rem] top-6 h-full w-px bg-violet-400"></div>
                       <div className="flex items-start mt-1 ml-4 sm:ml-6 relative">
-                        
                         <div className="relative flex items-center min-w-[80px]">
                           <div className="bg-violet-600 text-white px-4 py-1 rounded-full text-lg font-semibold shadow-md whitespace-nowrap z-10">
                             {year}
                           </div>
-                          
                           <div className="absolute right-full top-1/2 w-4 h-0.5 bg-violet-400 transform -translate-y-1/2"></div>
                         </div>
 
                         <div className="ml-4 flex flex-col gap-6">
                           {groupedHistory[year]
-                            .sort((a, b) => new Date(b.fechaEvento) - new Date(a.fechaEvento))
+                            .sort((a, b) => {
+                              const da = safeDate(a.fechaEvento);
+                              const db = safeDate(b.fechaEvento);
+                              const ta = da ? da.getTime() : 0;
+                              const tb = db ? db.getTime() : 0;
+                              return tb - ta;
+                            })
                             .map((event, eventIndex) => {
-                              const eventDate = new Date(event.fechaEvento * 1000);
+                              const eventDate = safeDate(event.fechaEvento);
                               const eventTypeDisplay = event.tipoEvento.replace(/_/g, ' ');
+                              const eventYear = eventDate ? eventDate.getFullYear() : '—';
 
                               return (
                                 <div
                                   key={`${year}-${eventIndex}`}
                                   className="bg-white border border-gray-200 rounded-lg shadow-md p-4 w-full"
                                 >
-                                  <h3 className="text-xl font-semibold text-gray-800 mb-2">
-                                    <span className="bg-violet-100 text-violet-800 px-3 py-1 rounded-full text-sm font-semibold inline-block mb-1">
-                                      {eventTypeDisplay}
+                                  <div className="flex items-center justify-between mb-2">
+                                    <h3 className="text-xl font-semibold text-gray-800">
+                                      <span className="bg-violet-100 text-violet-800 px-3 py-1 rounded-full text-sm font-semibold inline-block">
+                                        {eventTypeDisplay}
+                                      </span>
+                                    </h3>
+                                    {/* NUEVO: año del evento en la tarjeta */}
+                                    <span className="ml-3 bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                      {eventYear}
                                     </span>
-                                  </h3>
-                                  <p className="text-sm text-gray-500 mb-2">Fecha: {eventDate.toLocaleString()}</p>
+                                  </div>
+
+                                  <p className="text-sm text-gray-500 mb-2">
+                                    Fecha:{' '}
+                                    {eventDate ? eventDate.toLocaleString() : 'Fecha inválida'}
+                                  </p>
+
                                   <div className="grid grid-cols-1 gap-y-2 text-sm text-gray-700">
-                                    <p className="break-words"><span className="font-medium">Propietario (Hash):</span> {event.propietarioHash}</p>
-                                    <p className="break-words"><span className="font-medium">Responsable Registro (Hash):</span> {event.responsableRegistroHash}</p>
+                                    <p className="break-words">
+                                      <span className="font-medium">Propietario (Hash):</span> {event.propietarioHash}
+                                    </p>
+                                    <p className="break-words">
+                                      <span className="font-medium">Responsable Registro (Hash):</span> {event.responsableRegistroHash}
+                                    </p>
                                     {event.hashDocumento && (
-                                      <p className="break-words"><span className="font-medium">Hash Documento:</span> {event.hashDocumento}</p>
+                                      <p className="break-words">
+                                        <span className="font-medium">Hash Documento:</span> {event.hashDocumento}
+                                      </p>
                                     )}
-                                    <p className={event.soatVigenteAlEvento ? 'text-green-600' : 'text-red-600'}><span className="font-medium">SOAT:</span> {event.soatVigenteAlEvento ? 'Vigente' : 'No Vigente'}</p>
-                                    <p className={event.tecnomecanicaVigenteAlEvento ? 'text-green-600' : 'text-red-600'}><span className="font-medium">Tecnomecánica:</span> {event.tecnomecanicaVigenteAlEvento ? 'Vigente' : 'No Vigente'}</p>
-                                    <p className={event.impuestosAlDiaAlEvento ? 'text-green-600' : 'text-red-600'}><span className="font-medium">Impuestos:</span> {event.impuestosAlDiaAlEvento ? 'Al Día' : 'Pendientes'}</p>
-                                    <p className={event.prendasAlDiaAlEvento ? 'text-green-600' : 'text-red-600'}><span className="font-medium">Prendas:</span> {event.prendasAlDiaAlEvento ? 'Al Día' : 'Pendientes'}</p>
-                                    <p className={!event.multasPendientesAlEvento ? 'text-green-600' : 'text-red-600'}><span className="font-medium">Multas:</span> {event.multasPendientesAlEvento ? 'Pendientes' : 'Al Día'}</p>
+                                    <p className={event.soatVigenteAlEvento ? 'text-green-600' : 'text-red-600'}>
+                                      <span className="font-medium">SOAT:</span> {event.soatVigenteAlEvento ? 'Vigente' : 'No Vigente'}
+                                    </p>
+                                    <p className={event.tecnomecanicaVigenteAlEvento ? 'text-green-600' : 'text-red-600'}>
+                                      <span className="font-medium">Tecnomecánica:</span> {event.tecnomecanicaVigenteAlEvento ? 'Vigente' : 'No Vigente'}
+                                    </p>
+                                    <p className={event.impuestosAlDiaAlEvento ? 'text-green-600' : 'text-red-600'}>
+                                      <span className="font-medium">Impuestos:</span> {event.impuestosAlDiaAlEvento ? 'Al Día' : 'Pendientes'}
+                                    </p>
+                                    <p className={event.prendasAlDiaAlEvento ? 'text-green-600' : 'text-red-600'}>
+                                      <span className="font-medium">Prendas:</span> {event.prendasAlDiaAlEvento ? 'Al Día' : 'Pendientes'}
+                                    </p>
+                                    <p className={!event.multasPendientesAlEvento ? 'text-green-600' : 'text-red-600'}>
+                                      <span className="font-medium">Multas:</span> {event.multasPendientesAlEvento ? 'Pendientes' : 'Al Día'}
+                                    </p>
                                   </div>
                                 </div>
                               );
